@@ -12,7 +12,7 @@ function run(cmd, args, cwd = ROOT, envExtra = {}) {
     cwd,
     env: { ...process.env, ...envExtra },
     stdio: "inherit",
-    shell: process.platform === "win32",
+    shell: cmd.toLowerCase().endsWith(".cmd"),
   });
   if (res.status !== 0) {
     throw new Error(`${cmd} ${args.join(" ")} failed with exit code ${res.status}`);
