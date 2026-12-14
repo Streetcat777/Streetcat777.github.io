@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "out");
 const TMP_DIR = path.join(ROOT, ".gh-pages-tmp");
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://streetcat777.github.io";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ascenthour.in";
 
 function run(cmd, args, cwd = ROOT, envExtra = {}) {
   const res = spawnSync(cmd, args, {
