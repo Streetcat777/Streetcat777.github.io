@@ -95,9 +95,25 @@ See **[MEDIA_GUIDE.md](MEDIA_GUIDE.md)** for the complete slot-by-slot checklist
 
 ---
 
-## 7. Deploying to Vercel or Netlify
+## 7. Deploying & Updating the Live Site
 
-### Vercel
+### GitHub Pages (`https://ascenthour.in` — Current Production Setup)
+
+Static exports build to `/out` via `next.config.mjs` (`output: "export"`) with custom domain config in `public/CNAME` and deploy cleanly to the `gh-pages` branch.
+
+Whenever you make changes locally:
+
+```bash
+# 1. Save and push your source code to main
+git add -A
+git commit -m "Update website"
+git push origin main
+
+# 2. Rebuild and publish the live static site to https://ascenthour.in
+npm run deploy
+```
+
+### Vercel (Alternative)
 
 1. Push your repository to GitHub / GitLab / Bitbucket.
 2. Import the repository at [https://vercel.com/new](https://vercel.com/new) (Framework Preset: **Next.js**).
