@@ -438,6 +438,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
             {hasPdf ? (
               <Link
                 href="/boutique/portfolio"
+                prefetch={false}
                 target={OPEN_IN_NEW_TAB ? "_blank" : undefined}
                 rel={OPEN_IN_NEW_TAB ? "noopener noreferrer" : undefined}
                 aria-label={
