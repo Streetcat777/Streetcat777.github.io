@@ -26,7 +26,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: SITE.seo.siteUrl,
+    url: `${SITE.seo.siteUrl.replace(/\/$/, "")}/`,
     siteName: SITE.brand.fullName,
     title: SITE.seo.title,
     description: SITE.seo.description,
@@ -35,6 +35,7 @@ export const metadata = {
         url: SITE.seo.ogImage,
         width: SITE.seo.ogImageWidth,
         height: SITE.seo.ogImageHeight,
+        type: "image/png",
         alt: `${SITE.brand.fullName} — ${SITE.brand.tagline}`,
       },
     ],
@@ -113,6 +114,13 @@ export default function RootLayout({ children }) {
       className={`${playfair.variable} ${inter.variable}`}
     >
       <head>
+        <link
+          rel="preload"
+          as="font"
+          href="/fonts/Vellane.otf"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
         <link rel="preload" as="image" href={SITE.intro.image} />
         <link rel="preload" as="image" href={SITE.intro.imageSoft} />
         <link rel="preload" as="image" href={SITE.intro.logo} />

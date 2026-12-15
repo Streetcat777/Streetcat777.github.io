@@ -8,7 +8,7 @@ export const metadata = {
   description:
     "Editorial lookbook and fashion photography portfolio by Ascent Hour Productions, Kochi, Kerala.",
   alternates: {
-    canonical: "/boutique/portfolio",
+    canonical: "/boutique/portfolio/",
   },
 };
 

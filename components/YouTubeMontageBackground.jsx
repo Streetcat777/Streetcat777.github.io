@@ -345,6 +345,8 @@ export default function YouTubeMontageBackground({
         <img
           src={`https://i.ytimg.com/vi/${fallbackPosterId}/hqdefault.jpg`}
           alt=""
+          loading="lazy"
+          decoding="async"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
             isDesktop && hasPlayingFrame ? "opacity-65" : "opacity-100"
           }`}

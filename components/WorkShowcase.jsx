@@ -23,6 +23,7 @@ function VisualNarrativesHero({ projects, onSelectProject }) {
 
   const { introDone } = useIntro();
   const [activeId, setActiveId] = useState(null);
+  const [nearView, setNearView] = useState(false);
 
   const [videoOne, videoTwo] = projects;
 
@@ -91,41 +92,64 @@ function VisualNarrativesHero({ projects, onSelectProject }) {
     };
   }, [introDone]);
 
-  // Keep both muted video cards playing continuously whenever visible
+  // Defer video download until user scrolls toward Visual Narratives or it enters view;
+  // pause offscreen decoders when scrolled away or tab hidden.
   useEffect(() => {
     const panelEl = panelRef.current;
     if (!panelEl) return;
 
-    const ensurePlay = () => {
-      if (document.visibilityState !== "visible") return;
+    let isPanelVisible = false;
+
+    const syncVideos = () => {
+      const canPlay = isPanelVisible && document.visibilityState === "visible";
       videoRefs.current.forEach((vid) => {
-        if (vid && vid.paused) {
+        if (!vid) return;
+        if (canPlay && vid.paused) {
           vid.play().catch(() => {});
+        } else if (!canPlay && !vid.paused) {
+          vid.pause();
         }
       });
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          ensurePlay();
+        isPanelVisible = Boolean(entry?.isIntersecting);
+        if (isPanelVisible) {
+          setNearView(true);
         }
+        syncVideos();
       },
-      { threshold: 0.02 }
+      { threshold: 0.01 }
     );
     observer.observe(panelEl);
 
-    ensurePlay();
-    document.addEventListener("visibilitychange", ensurePlay);
+    let warmRafId = 0;
+    const onScrollWarm = () => {
+      if (window.scrollY > 100) {
+        setNearView(true);
+        window.removeEventListener("scroll", onScrollWarm);
+      }
+    };
+    if (window.scrollY > 100) {
+      warmRafId = window.requestAnimationFrame(() => setNearView(true));
+    } else {
+      window.addEventListener("scroll", onScrollWarm, { passive: true });
+    }
+
+    document.addEventListener("visibilitychange", syncVideos);
     return () => {
       observer.disconnect();
-      document.removeEventListener("visibilitychange", ensurePlay);
+      if (warmRafId) window.cancelAnimationFrame(warmRafId);
+      window.removeEventListener("scroll", onScrollWarm);
+      document.removeEventListener("visibilitychange", syncVideos);
     };
   }, []);
 
   useEffect(() => {
+    if (!nearView) return;
     return initHeroGlow(panelRef.current);
-  }, []);
+  }, [nearView]);
 
   return (
     <div
@@ -260,14 +284,16 @@ function VisualNarrativesHero({ projects, onSelectProject }) {
                     ref={(el) => {
                       videoRefs.current[index] = el;
                     }}
-                    src={project.filmVideo}
+                    src={nearView ? project.filmVideo : undefined}
                     poster={project.thumbA}
-                    autoPlay
+                    autoPlay={nearView}
                     muted
                     loop
                     playsInline
-                    preload="auto"
-                    onLoadedData={(e) => e.currentTarget.play().catch(() => {})}
+                    preload={nearView ? "auto" : "none"}
+                    onLoadedData={(e) => {
+                      if (nearView) e.currentTarget.play().catch(() => {});
+                    }}
                     aria-label={`${project.title} continuous silent reel preview`}
                     className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.03] ${
                       isDimmed ? "opacity-55 brightness-75" : "opacity-100"

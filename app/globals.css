@@ -284,7 +284,7 @@ body {
    Static Tiled Film Grain PNG & Organic Wave Drift
    ========================================================================== */
 .film-grain {
-  background-image: url("/media/grain.png");
+  background-image: url("/media/grain.webp");
   background-repeat: repeat;
   background-size: 160px 160px;
   opacity: 0.55;

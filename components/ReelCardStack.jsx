@@ -66,6 +66,7 @@ export default function ReelCardStack({
   stageClassName = "grigs-reel-stage",
   align = "end",
   inView = false,
+  nearView = inView,
   pausedByExternal = false,
   onSelectFrontItem,
   onActiveIndexChange,
@@ -452,6 +453,10 @@ export default function ReelCardStack({
             videoTransition = `opacity ${tuckMs}ms ${DECK_EASE}`;
           }
 
+          const shouldAttachVideo =
+            nearView &&
+            (isFront || isNext || transitionPhase?.exitingIdx === idx);
+
           return (
             <button
               key={item.src}
@@ -484,11 +489,14 @@ export default function ReelCardStack({
                 ref={(el) => {
                   reelVideoRefs.current[idx] = el;
                 }}
-                src={`${item.src}#t=0.05`}
+                src={shouldAttachVideo ? `${item.src}#t=0.05` : undefined}
+                poster={item.poster || undefined}
                 muted
                 loop
                 playsInline
-                preload={isFront || isNext ? "auto" : "metadata"}
+                preload={
+                  shouldAttachVideo ? (isFront ? "auto" : "metadata") : "none"
+                }
                 onLoadedMetadata={(e) => {
                   if (Number.isFinite(e.currentTarget.duration)) {
                     onVideoDuration?.(idx, e.currentTarget.duration);

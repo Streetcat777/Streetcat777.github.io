@@ -6,19 +6,19 @@ export default function sitemap() {
   const baseUrl = SITE.seo.siteUrl.replace(/\/$/, "");
   return [
     {
-      url: baseUrl,
+      url: `${baseUrl}/`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
     {
-      url: `${baseUrl}/g-rigs`,
+      url: `${baseUrl}/g-rigs/`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/boutique/portfolio`,
+      url: `${baseUrl}/boutique/portfolio/`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,

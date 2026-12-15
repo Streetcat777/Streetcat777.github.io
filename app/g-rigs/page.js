@@ -11,7 +11,7 @@ export const metadata = {
   description:
     "Technology-driven productions for G-Rigs celebrating custom PC craftsmanship, official NVIDIA and AMD partners.",
   alternates: {
-    canonical: "/g-rigs",
+    canonical: "/g-rigs/",
   },
 };
 

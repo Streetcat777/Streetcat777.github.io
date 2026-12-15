@@ -207,7 +207,7 @@ export default function Hero() {
                 fetchPriority={index === 0 ? "high" : "auto"}
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              {!lowBandwidth && (
+              {!lowBandwidth && introDone && (
                 <video
                   ref={(el) => {
                     videoRefs.current[index] = el;

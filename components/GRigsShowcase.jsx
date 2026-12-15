@@ -31,6 +31,7 @@ function FeaturedThumbImage({ item }) {
       ref={imgRef}
       src={src}
       alt={`${item.title} preview thumbnail`}
+      loading="lazy"
       decoding="async"
       onError={() => {
         if (src !== item.thumbFallback) setSrc(item.thumbFallback);
@@ -71,6 +72,7 @@ export default function GRigsShowcase({ reels, asH1 = false }) {
 
   const { introDone } = useIntro();
   const [inView, setInView] = useState(false);
+  const [nearView, setNearView] = useState(false);
   const [hoveredYtId, setHoveredYtId] = useState(null);
   const [selectedModal, setSelectedModal] = useState(null);
 
@@ -84,7 +86,8 @@ export default function GRigsShowcase({ reels, asH1 = false }) {
     [reels]
   );
 
-  // Track viewport visibility to pause offscreen YT montage & reel deck cleanly
+  // Track viewport visibility to pause offscreen YT montage & reel deck cleanly,
+  // plus a 250px pre-warm zone for deck video preloading without eager page-load spikes.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -94,8 +97,21 @@ export default function GRigsShowcase({ reels, asH1 = false }) {
       },
       { threshold: 0.05 }
     );
+    const warmObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearView(true);
+          warmObserver.disconnect();
+        }
+      },
+      { rootMargin: "250px 0px", threshold: 0.01 }
+    );
     observer.observe(el);
-    return () => observer.disconnect();
+    warmObserver.observe(el);
+    return () => {
+      observer.disconnect();
+      warmObserver.disconnect();
+    };
   }, []);
 
   // 2s cinematic film-title fade & slow letter-spacing settle on view
@@ -286,6 +302,7 @@ export default function GRigsShowcase({ reels, asH1 = false }) {
             stageClassName="grigs-reel-stage"
             align="end"
             inView={inView}
+            nearView={nearView}
             pausedByExternal={Boolean(selectedModal)}
             onSelectFrontItem={openReelModal}
           />

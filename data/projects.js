@@ -25,7 +25,7 @@ export const PROJECTS = [
     aspectRatio: "portrait",
     blurb:
       "An intimate exploration of personal transformation, resilience and the pursuit of well-being. Through authentic conversations, expressive visuals and purposeful creative direction, this film captures an individual's journey towards renewed confidence, physical strength and emotional well-being.",
-    thumbA: "/media/work/project-01/thumb-a.jpg",
+    thumbA: "/media/work/project-01/thumb-a.webp",
     thumbAAlt: "Sandra sharing her fitness transformation story at Carbon Fitness",
     lightboxType: "video",
     filmVideo: "/media/work/project-01/film.mp4",
@@ -42,7 +42,7 @@ export const PROJECTS = [
     aspectRatio: "portrait",
     blurb:
       "A relatable commercial film crafted for Greenmeat Chilly Roast, following a busy day on the road to a warm, two-minute meal at home. Through grounded lighting, appetizing culinary close-ups and playful everyday pacing, it transforms plant-powered convenience into an engaging brand narrative.",
-    thumbA: "/media/work/project-02/thumb-a.jpg",
+    thumbA: "/media/work/project-02/thumb-a.webp",
     thumbAAlt: "Unboxing the Greenmeat Chilly Roast pack in the kitchen",
     lightboxType: "video",
     filmVideo: "/media/work/project-02/film.mp4",

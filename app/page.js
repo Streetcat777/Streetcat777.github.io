@@ -13,6 +13,12 @@ import Footer from "@/components/Footer";
 import { loadGeorixReels } from "@/lib/getReels";
 import { loadBoutiqueAssets } from "@/lib/getBoutiqueAssets";
 
+export const metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
+
 export default function HomePage() {
   const reels = loadGeorixReels();
   const boutique = loadBoutiqueAssets();

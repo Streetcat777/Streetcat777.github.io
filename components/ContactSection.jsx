@@ -294,7 +294,7 @@ export default function ContactSection() {
                       className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
                     />
                     {errors.name && (
-                      <p className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
+                      <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
                         {errors.name}
                       </p>
                     )}
@@ -320,7 +320,7 @@ export default function ContactSection() {
                       className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
                     />
                     {errors.email && (
-                      <p className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
+                      <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
                         {errors.email}
                       </p>
                     )}
@@ -399,7 +399,7 @@ export default function ContactSection() {
                     className="w-full rounded-3xl border border-grey-400 bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y"
                   />
                   {errors.message && (
-                    <p className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
+                    <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
                       {errors.message}
                     </p>
                   )}

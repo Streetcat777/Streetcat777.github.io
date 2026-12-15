@@ -47,6 +47,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
 
   const { introDone } = useIntro();
   const [inView, setInView] = useState(false);
+  const [nearView, setNearView] = useState(false);
   const [tabVisible, setTabVisible] = useState(
     () => typeof document === "undefined" || document.visibilityState === "visible"
   );
@@ -66,6 +67,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
     () =>
       videos.map((video) => ({
         src: video.src,
+        poster: video.poster || null,
         number: video.number,
         label: video.title,
         badge: "BOUTIQUE",
@@ -92,7 +94,8 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
     };
   }, []);
 
-  // Track section viewport intersection to pause offscreen deck & BG scroll
+  // Track section viewport intersection to pause offscreen deck & BG scroll,
+  // and defer blurred PDF strip + reel preloading until within 250px of viewport.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -102,12 +105,26 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
       },
       { threshold: 0.04 }
     );
+    const warmObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearView(true);
+          warmObserver.disconnect();
+        }
+      },
+      { rootMargin: "250px 0px", threshold: 0.01 }
+    );
     observer.observe(el);
-    return () => observer.disconnect();
+    warmObserver.observe(el);
+    return () => {
+      observer.disconnect();
+      warmObserver.disconnect();
+    };
   }, []);
 
   // Compute exact CSS animation duration from one half-strip height for constant ~24px/s pace
   useEffect(() => {
+    if (!nearView) return;
     const halfEl = bgHalfStripRef.current;
     if (!halfEl || !bgPages.length) return;
 
@@ -124,7 +141,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
     const ro = new ResizeObserver(updateDuration);
     ro.observe(halfEl);
     return () => ro.disconnect();
-  }, [bgPages.length]);
+  }, [bgPages.length, nearView]);
 
   // 2s cinematic film-title fade & slow letter-spacing settle on view
   useEffect(() => {
@@ -233,6 +250,8 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
               src={coverSrc}
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-2xl"
             />
             <div className="relative z-10 flex h-full w-full items-center justify-center p-5 sm:p-6">
@@ -242,6 +261,8 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
                 alt="Boutique Portfolio lookbook cover"
                 width={coverWidth}
                 height={coverHeight}
+                loading="lazy"
+                decoding="async"
                 className="max-h-full w-full rounded-sm border border-white/15 object-contain shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-[filter,transform] duration-500 ease-out group-hover:brightness-110 group-hover:scale-[1.015]"
               />
             </div>
@@ -253,6 +274,8 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
             alt="Boutique Portfolio lookbook cover"
             width={coverWidth}
             height={coverHeight}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-[filter,transform] duration-500 ease-out group-hover:brightness-110 group-hover:scale-[1.015]"
           />
         )
@@ -331,7 +354,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
       className="relative min-h-[100svh] w-full overflow-hidden bg-[#0A0A0B] pt-24 pb-20 sm:pt-28 sm:pb-24 lg:pt-24 lg:pb-24"
     >
       {/* BACKGROUND LAYER: Blurred Slowly Scrolling Vertical Strip of PDF Pages */}
-      {bgPages.length > 0 && (
+      {nearView && bgPages.length > 0 && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
@@ -470,6 +493,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
               stageClassName="boutique-reel-stage"
               align="end"
               inView={inView}
+              nearView={nearView}
               pausedByExternal={Boolean(selectedVideoModal)}
               onSelectFrontItem={openVideoLightbox}
               onActiveIndexChange={setActiveIndex}

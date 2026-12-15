@@ -23,7 +23,7 @@ export const SITE = {
    * CSS mix-blend-mode: screen so pure black backgrounds disappear over media.
    */
   brandLogo: {
-    src: "/brand/ascent-hour-logo.png",
+    src: "/brand/ascent-hour-logo.webp",
     markSrc: "/brand/ah-mark.png",
     alt: "Ascent Hour Productions",
     width: 1068,
@@ -41,9 +41,9 @@ export const SITE = {
     reducedMotionDurationMs: 1200,
     scaleStart: 1.08,
     scaleEnd: 1.0,
-    image: "/media/intro/ocean-wave-blur.jpg",
-    imageSoft: "/media/intro/ocean-wave-soft.jpg",
-    logo: "/brand/ascent-hour-logo.png",
+    image: "/media/intro/ocean-wave-blur.webp",
+    imageSoft: "/media/intro/ocean-wave-soft.webp",
+    logo: "/brand/ascent-hour-logo.webp",
     useSplitReveal: true,
     allowSkip: true,
   },
@@ -117,7 +117,7 @@ export const SITE = {
         id: "cloud-reel",
         label: "Infinite Cloud Timelapse",
         video: "/media/hero/hero.mp4",
-        poster: "/media/intro/ocean-wave-soft.jpg",
+        poster: "/media/intro/ocean-wave-soft.webp",
         videoMaxOpacity: 1,
       },
     ],
@@ -127,19 +127,15 @@ export const SITE = {
     eyebrow: "ABOUT THE STUDIO",
     heading: "Motion With Precision & Purpose",
     /**
-     * Broken into rhythmic lines that reveal smoothly on scroll.
-     * Lightly paced from your studio statement.
+     * Studio narrative displayed line-by-line in the About section.
      */
     lines: [
-      "At Ascent Hour Productions, we believe every brand has a story worth bringing to life.",
-      "Through our passion for cinematic videography and creative production, we transform ideas, identities and visions into compelling visual experiences.",
-      "With an eye for detail and a passion for the art of filmmaking, we capture the essence of every subject through thoughtful composition, movement and perspective.",
-      "From the smallest details to the bigger picture, we approach every project with creativity, precision and purpose.",
-      "Whether showcasing a brand, capturing a product or creating a commercial experience, our aim is to craft visuals that capture attention and communicate with purpose.",
-      "Together, we turn concepts into captivating imagery and bring ideas to life through the power of motion.",
+      "At Ascent Hour Productions, we bring together creative direction, cinematic execution and thoughtful post-production to create distinctive visual experiences.",
+      "Based in Kochi, our work spans commercial productions, corporate narratives, fashion, lifestyle and technology. We approach each project with a clear understanding of its identity, audience and creative objectives.",
+      "From concept development to final delivery, our focus remains on visual precision, consistency and purposeful execution.",
     ],
     media: {
-      still: "/media/about/studio-still.jpg",
+      still: "/media/about/studio-still.webp",
       alt: "Ascent Hour Productions studio frame placeholder in monochrome tones",
       caption: "KOCHI PRODUCTION UNIT  ✧  PHASE 1 PLACEHOLDER",
     },

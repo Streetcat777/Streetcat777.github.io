@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 const VIDEO_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v"]);
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const VIEWER_PAGE_WIDTH = 1600;
-const BG_PAGE_WIDTH = 600;
+const BG_PAGE_WIDTH = 360;
 const THUMB_COVER_WIDTH = 1000;
 const ROOT = process.cwd();
 
@@ -468,7 +468,7 @@ for idx, fname in enumerate(files, start=1):
         im.save(v_dst, "WEBP", quality=84, method=5)
         bh = max(1, round(vh * (bg_w / vw)))
         bg_im = im.resize((bg_w, bh), Image.Resampling.LANCZOS)
-        bg_im.save(b_dst, "WEBP", quality=72, method=5)
+        bg_im.save(b_dst, "WEBP", quality=68, method=5)
         pages.append({"page": idx, "filename": v_name, "width": vw, "height": vh})
         bg_pages.append({"page": idx, "filename": b_name, "width": bg_w, "height": bh})
 print(json.dumps({"pages": pages, "bgPages": bg_pages}))
