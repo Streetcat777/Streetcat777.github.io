@@ -26,8 +26,8 @@ export default function AboutSection() {
 
     const lines = el.querySelectorAll(".about-line-reveal");
     const stats = el.querySelectorAll(".about-stat-card");
-    gsap.set(lines, { y: 18, opacity: 0, filter: "blur(3px)" });
-    gsap.set(stats, { y: 18, opacity: 0 });
+    gsap.set(lines, { y: 14, opacity: 0 });
+    gsap.set(stats, { y: 14, opacity: 0 });
 
     let linesDone = false;
     let statsDone = false;
@@ -42,16 +42,15 @@ export default function AboutSection() {
           gsap.to(lines, {
             y: 0,
             opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.48,
+            duration: 0.42,
             stagger: 0.05,
             ease: "power3.out",
-            clearProps: "opacity,transform,filter",
+            clearProps: "opacity,transform",
           });
           linesObserver.disconnect();
         }
       },
-      { rootMargin: "80px 0px", threshold: 0.01 }
+      { rootMargin: "160px 0px", threshold: 0.01 }
     );
 
     const statsObserver = new IntersectionObserver(
@@ -61,15 +60,15 @@ export default function AboutSection() {
           gsap.to(stats, {
             y: 0,
             opacity: 1,
-            duration: 0.45,
-            stagger: 0.06,
+            duration: 0.4,
+            stagger: 0.05,
             ease: "power3.out",
             clearProps: "opacity,transform",
           });
           statsObserver.disconnect();
         }
       },
-      { rootMargin: "80px 0px", threshold: 0.01 }
+      { rootMargin: "160px 0px", threshold: 0.01 }
     );
 
     if (linesWrap) linesObserver.observe(linesWrap);
