@@ -1,0 +1,67 @@
+1:"$Sreact.fragment"
+3:"/_next/static/chunks/12zzghlqdi8c5.js"
+4:I[39756,["$3"],"default"]
+5:I[37457,["$3"],"default"]
+e:"/_next/static/chunks/2dtt5-ihcio_-.js"
+f:I[89829,["$3","$e"],"default"]
+13:"ViewportBoundary"
+14:I[97367,["$3"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$3"],"$15"]
+17:"$Sreact.suspense"
+:HL["/_next/static/chunks/1j_vh2wo6c2_s.css","style"]
+:HL["/fonts/Vellane.otf","font",{"crossOrigin":"anonymous","type":"font/otf"}]
+:HL["/media/intro/ocean-wave-blur.webp","image"]
+:HL["/media/intro/ocean-wave-soft.webp","image"]
+:HL["/brand/ascent-hour-logo.webp","image"]
+2:T47c,{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://ascenthour.in/#organization","name":"Ascent Hour Productions","alternateName":"Ascent Hour","description":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories.","url":"https://ascenthour.in","image":"https://ascenthour.in/brand/og-image.png","email":"ascenthourmedia@gmail.com","telephone":"+917558843239","contactPoint":{"@type":"ContactPoint","telephone":"+917558843239","email":"ascenthourmedia@gmail.com","contactType":"customer service","areaServed":"IN","availableLanguage":["English","Malayalam"]},"address":{"@type":"PostalAddress","addressLocality":"Kochi","addressRegion":"Kerala","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":9.9312,"longitude":76.2673},"areaServed":["Kochi","Kerala","India"],"sameAs":["https://www.instagram.com/ascenthour?cnvx=MWE1NnluMWtpMzFjNw%3D%3D&utm_source=qr"],"knowsAbout":["Brand Films","Commercial & Ad Films","Product Videography","Corporate & Promotional Videos","Social Media Reels","Post-Production"]}7:X
+a:X
+a:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$Lf",null,{"pdf":{"exists":true,"filename":"boutique-portfolio.pdf","downloadUrl":"/boutique/boutique-portfolio.pdf","pageCount":14,"cover":"/boutique/pages/page-01.webp","coverWidth":1600,"coverHeight":1131,"cardCover":"/boutique/card-cover.webp","cardCoverWidth":1000,"cardCoverHeight":1500,"thumbnailSource":"thumbnail","thumbnailFilename":"_DSC8928.jpg","collections":[{"id":"aesthetic","label":"Aesthetic","startPage":2},{"id":"retro","label":"Retro","startPage":5},{"id":"traditional","label":"Traditional","startPage":9}],"pages":[{"page":1,"src":"/boutique/pages/page-01.webp","width":1600,"height":1131},{"page":2,"src":"/boutique/pages/page-02.webp","width":1600,"height":1131},{"page":3,"src":"/boutique/pages/page-03.webp","width":1600,"height":1131},{"page":4,"src":"/boutique/pages/page-04.webp","width":1600,"height":1131},{"page":5,"src":"/boutique/pages/page-05.webp","width":1600,"height":1131},{"page":6,"src":"/boutique/pages/page-06.webp","width":1600,"height":1131},{"page":7,"src":"/boutique/pages/page-07.webp","width":1600,"height":1131},{"page":8,"src":"/boutique/pages/page-08.webp","width":1600,"height":1131},{"page":9,"src":"/boutique/pages/page-09.webp","width":1600,"height":1131},{"page":10,"src":"/boutique/pages/page-10.webp","width":1600,"height":1131},{"page":11,"src":"/boutique/pages/page-11.webp","width":1600,"height":1131},{"page":12,"src":"/boutique/pages/page-12.webp","width":1600,"height":1131},{"page":13,"src":"/boutique/pages/page-13.webp","width":1600,"height":1131},{"page":14,"src":"/boutique/pages/page-14.webp","width":1600,"height":1131}],"bgPages":[{"page":1,"src":"/boutique/bg-pages/bg-01.webp","width":360,"height":254},{"page":2,"src":"/boutique/bg-pages/bg-02.webp","width":360,"height":254},{"page":3,"src":"/boutique/bg-pages/bg-03.webp","width":360,"height":254},{"page":4,"src":"/boutique/bg-pages/bg-04.webp","width":360,"height":254},{"page":5,"src":"/boutique/bg-pages/bg-05.webp","width":360,"height":254},{"page":6,"src":"/boutique/bg-pages/bg-06.webp","width":360,"height":254},{"page":7,"src":"/boutique/bg-pages/bg-07.webp","width":360,"height":254},{"page":8,"src":"/boutique/bg-pages/bg-08.webp","width":360,"height":254},{"page":9,"src":"/boutique/bg-pages/bg-09.webp","width":360,"height":254},{"page":10,"src":"/boutique/bg-pages/bg-10.webp","width":360,"height":254},{"page":11,"src":"/boutique/bg-pages/bg-11.webp","width":360,"height":254},{"page":12,"src":"/boutique/bg-pages/bg-12.webp","width":360,"height":254},{"page":13,"src":"/boutique/bg-pages/bg-13.webp","width":360,"height":254},{"page":14,"src":"/boutique/bg-pages/bg-14.webp","width":360,"height":254}]}}],["$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$7"}}]]
+b:[["children",{"s":"portfolio","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@c","v":"$a","s":"$7"},"c":"$Qd"}]]
+8:[["children",{"s":"boutique","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@9","v":"$a","s":"$7"},"c":"$Qb"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1j_vh2wo6c2_s.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"RhZ-uq_variable iIpoyq_variable","children":[["$","head",null,{"children":[["$","link",null,{"rel":"preload","as":"font","href":"/fonts/Vellane.otf","type":"font/otf","crossOrigin":"anonymous"}],["$","link",null,{"rel":"preload","as":"image","href":"/media/intro/ocean-wave-blur.webp"}],["$","link",null,{"rel":"preload","as":"image","href":"/media/intro/ocean-wave-soft.webp"}],["$","link",null,{"rel":"preload","as":"image","href":"/brand/ascent-hour-logo.webp"}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"try{if(sessionStorage.getItem(\"ascent_hour_intro_seen_v1\")==='1'){document.documentElement.dataset.introSeen='1';}}catch(e){}"}}]]}],["$","body",null,{"className":"bg-[#0a0a0a] text-grey-50 font-sans antialiased selection:bg-white/20 selection:text-white","children":[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$2"}}],["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}]]}]]}],"p":"$@6","v":null,"s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0A0A0A"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Boutique Portfolio — Ascent Hour Productions"}],["$","meta","1",{"name":"description","content":"Editorial lookbook and fashion photography portfolio by Ascent Hour Productions, Kochi, Kerala."}],"$L18","$L19","$L1a","$L1b","$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22","$L23","$L24","$L25","$L26","$L27","$L28","$L29","$L2a","$L2b","$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32","$L33","$L34","$L35"]}]}],null]}],"$L36"]}],"p":"$@37","v":null,"s":"$7"}},"u":"$@38","b":"NKlrRzJ02TQdgVSHNVS1z"}
+39:I[97367,["$3"],"OutletBoundary"]
+3b:I[27201,["$3"],"IconMark"]
+10:["$","script","script-0",{"src":"/_next/static/chunks/2dtt5-ihcio_-.js","async":true}]
+11:["$","$L39",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@3a"}]}]
+18:["$","meta","2",{"name":"author","content":"Ascent Hour Productions"}]
+19:["$","meta","3",{"name":"keywords","content":"Ascent Hour Productions,Video Production Kochi,Commercial Film Production Kerala,Brand Films India,Product Videography Kochi,Ad Film Makers Kerala"}]
+1a:["$","meta","4",{"name":"creator","content":"Ascent Hour Productions"}]
+1b:["$","meta","5",{"name":"robots","content":"index, follow"}]
+1c:["$","meta","6",{"name":"contact:email","content":"ascenthourmedia@gmail.com"}]
+1d:["$","meta","7",{"name":"contact:phone_number","content":"+917558843239"}]
+1e:["$","meta","8",{"name":"business:contact_data:locality","content":"Kochi"}]
+1f:["$","meta","9",{"name":"business:contact_data:region","content":"Kerala"}]
+20:["$","meta","10",{"name":"business:contact_data:country_name","content":"India"}]
+21:["$","meta","11",{"name":"business:contact_data:email","content":"ascenthourmedia@gmail.com"}]
+22:["$","meta","12",{"name":"business:contact_data:phone_number","content":"+917558843239"}]
+23:["$","link","13",{"rel":"canonical","href":"https://ascenthour.in/boutique/portfolio/"}]
+24:["$","meta","14",{"property":"og:title","content":"Ascent Hour Productions | Cinematic Video Production Studio in Kochi, Kerala"}]
+25:["$","meta","15",{"property":"og:description","content":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories."}]
+26:["$","meta","16",{"property":"og:url","content":"https://ascenthour.in/"}]
+27:["$","meta","17",{"property":"og:site_name","content":"Ascent Hour Productions"}]
+28:["$","meta","18",{"property":"og:locale","content":"en_IN"}]
+29:["$","meta","19",{"property":"og:image","content":"https://ascenthour.in/brand/og-image.png"}]
+2a:["$","meta","20",{"property":"og:image:type","content":"image/png"}]
+2b:["$","meta","21",{"property":"og:image:width","content":"1200"}]
+2c:["$","meta","22",{"property":"og:image:height","content":"630"}]
+2d:["$","meta","23",{"property":"og:image:alt","content":"Ascent Hour Productions — Every brand has a story worth bringing to life."}]
+2e:["$","meta","24",{"property":"og:type","content":"website"}]
+2f:["$","meta","25",{"name":"twitter:card","content":"summary_large_image"}]
+30:["$","meta","26",{"name":"twitter:title","content":"Ascent Hour Productions | Cinematic Video Production Studio in Kochi, Kerala"}]
+31:["$","meta","27",{"name":"twitter:description","content":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories."}]
+32:["$","meta","28",{"name":"twitter:image","content":"https://ascenthour.in/brand/og-image.png"}]
+33:["$","link","29",{"rel":"icon","href":"/icon.png?icon.2d002k21rulc0.png","sizes":"512x512","type":"image/png"}]
+34:["$","link","30",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.1nazu2nserq96.png","sizes":"180x180","type":"image/png"}]
+35:["$","$L3b","31",{}]
+36:["$","meta",null,{"name":"next-size-adjust","content":""}]
+7:300
+3a:null
+38:true
+7:C
+c:"$undefined"
+9:"$undefined"
+6:"$undefined"
+37:"$undefined"
+12:"$undefined"

@@ -1,0 +1,64 @@
+1:"$Sreact.fragment"
+3:"/_next/static/chunks/12zzghlqdi8c5.js"
+4:I[39756,["$3"],"default"]
+5:I[37457,["$3"],"default"]
+10:"ViewportBoundary"
+11:I[97367,["$3"],"$10"]
+12:"MetadataBoundary"
+13:I[97367,["$3"],"$12"]
+14:"$Sreact.suspense"
+:HL["/_next/static/chunks/1j_vh2wo6c2_s.css","style"]
+:HL["/fonts/Vellane.otf","font",{"crossOrigin":"anonymous","type":"font/otf"}]
+:HL["/media/intro/ocean-wave-blur.webp","image"]
+:HL["/media/intro/ocean-wave-soft.webp","image"]
+:HL["/brand/ascent-hour-logo.webp","image"]
+2:T47c,{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://ascenthour.in/#organization","name":"Ascent Hour Productions","alternateName":"Ascent Hour","description":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories.","url":"https://ascenthour.in","image":"https://ascenthour.in/brand/og-image.png","email":"ascenthourmedia@gmail.com","telephone":"+917558843239","contactPoint":{"@type":"ContactPoint","telephone":"+917558843239","email":"ascenthourmedia@gmail.com","contactType":"customer service","areaServed":"IN","availableLanguage":["English","Malayalam"]},"address":{"@type":"PostalAddress","addressLocality":"Kochi","addressRegion":"Kerala","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":9.9312,"longitude":76.2673},"areaServed":["Kochi","Kerala","India"],"sameAs":["https://www.instagram.com/ascenthour?cnvx=MWE1NnluMWtpMzFjNw%3D%3D&utm_source=qr"],"knowsAbout":["Brand Films","Commercial & Ad Films","Product Videography","Corporate & Promotional Videos","Social Media Reels","Post-Production"]}7:X
+a:X
+a:C
+b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],"$Lc","$Ld"]}]}]],null,"$Le"]}],"p":"$@f","v":null,"s":"$7"}}]]
+8:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@9","v":"$a","s":"$7"},"c":"$Qb"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1j_vh2wo6c2_s.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"RhZ-uq_variable iIpoyq_variable","children":[["$","head",null,{"children":[["$","link",null,{"rel":"preload","as":"font","href":"/fonts/Vellane.otf","type":"font/otf","crossOrigin":"anonymous"}],["$","link",null,{"rel":"preload","as":"image","href":"/media/intro/ocean-wave-blur.webp"}],["$","link",null,{"rel":"preload","as":"image","href":"/media/intro/ocean-wave-soft.webp"}],["$","link",null,{"rel":"preload","as":"image","href":"/brand/ascent-hour-logo.webp"}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"try{if(sessionStorage.getItem(\"ascent_hour_intro_seen_v1\")==='1'){document.documentElement.dataset.introSeen='1';}}catch(e){}"}}]]}],["$","body",null,{"className":"bg-[#0a0a0a] text-grey-50 font-sans antialiased selection:bg-white/20 selection:text-white","children":[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$2"}}],["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}]]}]]}],"p":"$@6","v":null,"s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0A0A0A"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ascent Hour Productions | Cinematic Video Production Studio in Kochi, Kerala"}],"$L15","$L16","$L17","$L18","$L19","$L1a","$L1b","$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22","$L23","$L24","$L25","$L26","$L27","$L28","$L29","$L2a","$L2b","$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32"]}]}],null]}],"$L33"]}],"p":"$@34","v":null,"s":"$7"}},"u":"$@35","b":"NKlrRzJ02TQdgVSHNVS1z"}
+36:I[97367,["$3"],"OutletBoundary"]
+38:I[27201,["$3"],"IconMark"]
+c:["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}]
+d:["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]
+e:["$","$L36",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@37"}]}]
+15:["$","meta","1",{"name":"description","content":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories."}]
+16:["$","meta","2",{"name":"author","content":"Ascent Hour Productions"}]
+17:["$","meta","3",{"name":"keywords","content":"Ascent Hour Productions,Video Production Kochi,Commercial Film Production Kerala,Brand Films India,Product Videography Kochi,Ad Film Makers Kerala"}]
+18:["$","meta","4",{"name":"creator","content":"Ascent Hour Productions"}]
+19:["$","meta","5",{"name":"robots","content":"index, follow"}]
+1a:["$","meta","6",{"name":"contact:email","content":"ascenthourmedia@gmail.com"}]
+1b:["$","meta","7",{"name":"contact:phone_number","content":"+917558843239"}]
+1c:["$","meta","8",{"name":"business:contact_data:locality","content":"Kochi"}]
+1d:["$","meta","9",{"name":"business:contact_data:region","content":"Kerala"}]
+1e:["$","meta","10",{"name":"business:contact_data:country_name","content":"India"}]
+1f:["$","meta","11",{"name":"business:contact_data:email","content":"ascenthourmedia@gmail.com"}]
+20:["$","meta","12",{"name":"business:contact_data:phone_number","content":"+917558843239"}]
+21:["$","meta","13",{"property":"og:title","content":"Ascent Hour Productions | Cinematic Video Production Studio in Kochi, Kerala"}]
+22:["$","meta","14",{"property":"og:description","content":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories."}]
+23:["$","meta","15",{"property":"og:url","content":"https://ascenthour.in/"}]
+24:["$","meta","16",{"property":"og:site_name","content":"Ascent Hour Productions"}]
+25:["$","meta","17",{"property":"og:locale","content":"en_IN"}]
+26:["$","meta","18",{"property":"og:image","content":"https://ascenthour.in/brand/og-image.png"}]
+27:["$","meta","19",{"property":"og:image:type","content":"image/png"}]
+28:["$","meta","20",{"property":"og:image:width","content":"1200"}]
+29:["$","meta","21",{"property":"og:image:height","content":"630"}]
+2a:["$","meta","22",{"property":"og:image:alt","content":"Ascent Hour Productions — Every brand has a story worth bringing to life."}]
+2b:["$","meta","23",{"property":"og:type","content":"website"}]
+2c:["$","meta","24",{"name":"twitter:card","content":"summary_large_image"}]
+2d:["$","meta","25",{"name":"twitter:title","content":"Ascent Hour Productions | Cinematic Video Production Studio in Kochi, Kerala"}]
+2e:["$","meta","26",{"name":"twitter:description","content":"Ascent Hour Productions is a cinematic video production studio in Kochi, Kerala, India crafting brand films, commercials, product videography, and visual stories."}]
+2f:["$","meta","27",{"name":"twitter:image","content":"https://ascenthour.in/brand/og-image.png"}]
+30:["$","link","28",{"rel":"icon","href":"/icon.png?icon.2d002k21rulc0.png","sizes":"512x512","type":"image/png"}]
+31:["$","link","29",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.1nazu2nserq96.png","sizes":"180x180","type":"image/png"}]
+32:["$","$L38","30",{}]
+33:["$","meta",null,{"name":"next-size-adjust","content":""}]
+7:300
+37:null
+35:true
+7:C
+9:"$undefined"
+6:"$undefined"
+34:"$undefined"
+f:"$undefined"

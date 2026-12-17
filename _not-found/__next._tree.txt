@@ -1,0 +1,8 @@
+:HL["/_next/static/chunks/1j_vh2wo6c2_s.css","style"]
+:HL["/fonts/Vellane.otf","font",{"crossOrigin":"anonymous","type":"font/otf"}]
+:HL["/media/intro/ocean-wave-blur.webp","image"]
+:HL["/media/intro/ocean-wave-soft.webp","image"]
+:HL["/brand/ascent-hour-logo.webp","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"NKlrRzJ02TQdgVSHNVS1z","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
