@@ -48,6 +48,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
   const { introDone } = useIntro();
   const [inView, setInView] = useState(false);
   const [nearView, setNearView] = useState(false);
+  const [coverWarm, setCoverWarm] = useState(false);
   const [tabVisible, setTabVisible] = useState(
     () => typeof document === "undefined" || document.visibilityState === "visible"
   );
@@ -114,11 +115,22 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
       },
       { rootMargin: "250px 0px", threshold: 0.01 }
     );
+    const coverObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setCoverWarm(true);
+          coverObserver.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px", threshold: 0.01 }
+    );
     observer.observe(el);
     warmObserver.observe(el);
+    coverObserver.observe(el);
     return () => {
       observer.disconnect();
       warmObserver.disconnect();
+      coverObserver.disconnect();
     };
   }, []);
 
@@ -241,7 +253,7 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
 
   const imagesCardContent = (
     <div className="relative aspect-[3/4] w-full max-w-[400px] mx-auto lg:mx-0 overflow-hidden rounded-xl border border-white/20 bg-[#0d0d0f] shadow-[0_28px_80px_rgba(0,0,0,0.82)] transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:border-white/55">
-      {hasPdf && coverSrc ? (
+      {hasPdf && coverSrc && coverWarm ? (
         coverIsLandscape ? (
           <>
             {/* Soft ambient fill when using uncropped landscape Page 1 cover */}
@@ -250,7 +262,6 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
               src={coverSrc}
               alt=""
               aria-hidden="true"
-              loading="lazy"
               decoding="async"
               className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-2xl"
             />
@@ -261,7 +272,6 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
                 alt="Boutique Portfolio lookbook cover"
                 width={coverWidth}
                 height={coverHeight}
-                loading="lazy"
                 decoding="async"
                 className="max-h-full w-full rounded-sm border border-white/15 object-contain shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-[filter,transform] duration-500 ease-out group-hover:brightness-110 group-hover:scale-[1.015]"
               />
@@ -274,11 +284,12 @@ export default function BoutiqueShowcase({ videos = [], pdf = null }) {
             alt="Boutique Portfolio lookbook cover"
             width={coverWidth}
             height={coverHeight}
-            loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition-[filter,transform] duration-500 ease-out group-hover:brightness-110 group-hover:scale-[1.015]"
           />
         )
+      ) : hasPdf && coverSrc ? (
+        <div className="h-full w-full bg-[#0d0d0f]" />
       ) : (
         <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#1b1b1d] via-[#101012] to-[#080809] px-6 text-center">
           <div

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { SITE } from "@/data/site";
@@ -15,20 +15,35 @@ import SectionFooter from "@/components/SectionFooter";
  */
 export default function AboutSection() {
   const sectionRef = useRef(null);
+  const [studioWarm, setStudioWarm] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
 
-    gsap.ticker.lagSmoothing(0);
+    const warmObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStudioWarm(true);
+          warmObserver.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px", threshold: 0.01 }
+    );
+    warmObserver.observe(el);
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      return () => warmObserver.disconnect();
+    }
 
     const lines = el.querySelectorAll(".about-line-reveal");
     const stats = el.querySelectorAll(".about-stat-card");
     gsap.set(lines, { y: 14, opacity: 0 });
     gsap.set(stats, { y: 14, opacity: 0 });
 
+    let linesCtx;
+    let statsCtx;
     let linesDone = false;
     let statsDone = false;
 
@@ -39,14 +54,16 @@ export default function AboutSection() {
       ([entry]) => {
         if (entry.isIntersecting && !linesDone) {
           linesDone = true;
-          gsap.to(lines, {
-            y: 0,
-            opacity: 1,
-            duration: 0.42,
-            stagger: 0.05,
-            ease: "power3.out",
-            clearProps: "opacity,transform",
-          });
+          linesCtx = gsap.context(() => {
+            gsap.to(lines, {
+              y: 0,
+              opacity: 1,
+              duration: 0.4,
+              stagger: 0.05,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            });
+          }, sectionRef);
           linesObserver.disconnect();
         }
       },
@@ -57,14 +74,16 @@ export default function AboutSection() {
       ([entry]) => {
         if (entry.isIntersecting && !statsDone) {
           statsDone = true;
-          gsap.to(stats, {
-            y: 0,
-            opacity: 1,
-            duration: 0.4,
-            stagger: 0.05,
-            ease: "power3.out",
-            clearProps: "opacity,transform",
-          });
+          statsCtx = gsap.context(() => {
+            gsap.to(stats, {
+              y: 0,
+              opacity: 1,
+              duration: 0.4,
+              stagger: 0.05,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            });
+          }, sectionRef);
           statsObserver.disconnect();
         }
       },
@@ -75,8 +94,11 @@ export default function AboutSection() {
     if (statsWrap) statsObserver.observe(statsWrap);
 
     return () => {
+      warmObserver.disconnect();
       linesObserver.disconnect();
       statsObserver.disconnect();
+      linesCtx?.revert();
+      statsCtx?.revert();
     };
   }, []);
 
@@ -121,14 +143,16 @@ export default function AboutSection() {
           <div className="lg:col-span-5 lg:pt-6">
             <div className="glass-panel relative overflow-hidden rounded-2xl p-3 sm:p-4">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-grey-900">
-                <Image
-                  src={SITE.about.media.still}
-                  alt={SITE.about.media.alt}
-                  fill
-                  loading="lazy"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                />
+                {studioWarm && (
+                  <Image
+                    src={SITE.about.media.still}
+                    alt={SITE.about.media.alt}
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover"
+                  />
+                )}
               </div>
               <div className="mt-3 flex items-center justify-between px-1 text-[10px] font-light uppercase tracking-[0.24em] text-grey-300">
                 <span>{SITE.about.media.caption}</span>

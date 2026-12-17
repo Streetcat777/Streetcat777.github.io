@@ -79,33 +79,43 @@ export default function ServicesSection() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
-    gsap.ticker.lagSmoothing(0);
-
     const cards = el.querySelectorAll(".service-card");
     const grid = el.querySelector(".services-grid");
-    gsap.set(cards, { y: 20, opacity: 0 });
-
+    let ctx;
     let done = false;
+
+    const triggerReveal = () => {
+      if (done) return;
+      done = true;
+      ctx = gsap.context(() => {
+        gsap.to(cards, {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.04,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+        });
+      }, sectionRef);
+    };
+
+    gsap.set(cards, { y: 16, opacity: 0 });
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !done) {
-          done = true;
-          gsap.to(cards, {
-            y: 0,
-            opacity: 1,
-            duration: 0.48,
-            stagger: 0.05,
-            ease: "power3.out",
-            clearProps: "opacity,transform",
-          });
+        if (entry.isIntersecting) {
+          triggerReveal();
           observer.disconnect();
         }
       },
-      { rootMargin: "100px 0px", threshold: 0.01 }
+      { rootMargin: "200px 0px", threshold: 0.01 }
     );
 
     if (grid) observer.observe(grid);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -137,7 +147,7 @@ export default function ServicesSection() {
           {SITE.services.items.map((service, idx) => (
             <div
               key={service.id}
-              className="service-card glass-panel group relative flex flex-col justify-between rounded-2xl p-7 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:border-white/28"
+              className="service-card glass-panel group relative flex flex-col justify-between rounded-2xl p-7 sm:p-8 transition-[border-color,box-shadow] duration-300 hover:border-white/28"
             >
               <div>
                 <div className="mb-6 flex items-center justify-between">
