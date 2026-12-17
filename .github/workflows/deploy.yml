@@ -1,0 +1,69 @@
+name: Deploy Ascent Hour Productions to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure PDF / thumbnail tooling is available for media changes
+        run: |
+          if ! command -v pdftoppm >/dev/null 2>&1 || ! python3 -c "import PIL" >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils python3-pil
+          fi
+
+      - name: Run production static build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://ascenthour.in
+          NEXT_PUBLIC_WEB3FORMS_KEY: ${{ secrets.NEXT_PUBLIC_WEB3FORMS_KEY || vars.NEXT_PUBLIC_WEB3FORMS_KEY || '' }}
+          NEXT_PUBLIC_FORMSPREE_ID: ${{ secrets.NEXT_PUBLIC_FORMSPREE_ID || vars.NEXT_PUBLIC_FORMSPREE_ID || '' }}
+        run: npm run build
+
+      - name: Ensure .nojekyll and required domain files exist
+        run: |
+          touch out/.nojekyll
+          test -f out/index.html
+          test -f out/CNAME
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: success()
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

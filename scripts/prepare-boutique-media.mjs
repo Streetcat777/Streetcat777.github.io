@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 
 const VIDEO_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v"]);
@@ -42,6 +43,10 @@ function ensureDir(dir) {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
+}
+
+function computeFileSha256(filePath) {
+  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
 }
 
 function copyIfNewerOrDifferent(src, dst) {
@@ -169,15 +174,17 @@ function prepareCustomThumbnail() {
 
   const srcAbs = path.join(thumbDir, firstImg);
   const stat = fs.statSync(srcAbs);
+  const sha256 = computeFileSha256(srcAbs);
 
   if (fs.existsSync(thumbManifestPath) && fs.existsSync(coverOutPath)) {
     try {
       const prev = JSON.parse(fs.readFileSync(thumbManifestPath, "utf8"));
-      if (
-        prev.sourceFilename === firstImg &&
-        prev.size === stat.size &&
-        Math.round(prev.mtimeMs) === Math.round(stat.mtimeMs)
-      ) {
+      const mtimeMatch = Math.round(prev.mtimeMs) === Math.round(stat.mtimeMs);
+      const hashMatch = prev.sha256 === sha256;
+      if (prev.sourceFilename === firstImg && prev.size === stat.size && (hashMatch || (!prev.sha256 && mtimeMatch))) {
+        if (!prev.sha256) {
+          fs.writeFileSync(thumbManifestPath, JSON.stringify({ ...prev, sha256 }, null, 2), "utf8");
+        }
         return prev;
       }
     } catch {}
@@ -208,6 +215,7 @@ with Image.open(src) as im:
       sourceFilename: firstImg,
       size: stat.size,
       mtimeMs: stat.mtimeMs,
+      sha256,
       cover: `/${folderRel}/card-cover.webp`,
       width: dims.width,
       height: dims.height,
@@ -222,6 +230,7 @@ with Image.open(src) as im:
     sourceFilename: firstImg,
     size: stat.size,
     mtimeMs: stat.mtimeMs,
+    sha256,
     cover: `/${folderRel}/${encodeURIComponent(relSub)}/${encodeURIComponent(firstImg)}`,
     width: 1200,
     height: 1600,
@@ -241,10 +250,13 @@ function pdfManifestMatches(pdfInfo) {
   try {
     const raw = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
     const stat = fs.statSync(pdfInfo.absPath);
+    const sha256 = computeFileSha256(pdfInfo.absPath);
+    const mtimeMatch = Math.round(raw.mtimeMs) === Math.round(stat.mtimeMs);
+    const hashMatch = raw.sha256 === sha256;
     if (
       raw.sourceFilename !== pdfInfo.filename ||
       raw.size !== stat.size ||
-      Math.round(raw.mtimeMs) !== Math.round(stat.mtimeMs) ||
+      (!hashMatch && !( !raw.sha256 && mtimeMatch )) ||
       raw.viewerWidth !== VIEWER_PAGE_WIDTH ||
       raw.bgWidth !== BG_PAGE_WIDTH ||
       !Array.isArray(raw.pages) ||
@@ -260,6 +272,9 @@ function pdfManifestMatches(pdfInfo) {
     const bgOk = raw.bgPages.every((p) =>
       fs.existsSync(path.join(ROOT, "public", p.src.replace(/^\/+/, "")))
     );
+    if (viewerOk && bgOk && !raw.sha256) {
+      fs.writeFileSync(manifestPath, JSON.stringify({ ...raw, sha256 }, null, 2), "utf8");
+    }
     return viewerOk && bgOk;
   } catch {
     return false;
@@ -564,11 +579,13 @@ function buildBoutiqueMedia() {
 
     const collections = extractPdfCollections(pdfInfo.absPath);
     const stat = fs.statSync(pdfInfo.absPath);
+    const sha256 = computeFileSha256(pdfInfo.absPath);
     const manifest = {
       sourceFilename: pdfInfo.filename,
       pdfPath: pdfInfo.publicUrl,
       size: stat.size,
       mtimeMs: stat.mtimeMs,
+      sha256,
       viewerWidth: VIEWER_PAGE_WIDTH,
       bgWidth: BG_PAGE_WIDTH,
       pageCount: pages.length,

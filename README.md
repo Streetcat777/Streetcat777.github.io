@@ -97,21 +97,37 @@ See **[MEDIA_GUIDE.md](MEDIA_GUIDE.md)** for the complete slot-by-slot checklist
 
 ## 7. Deploying & Updating the Live Site
 
-### GitHub Pages (`https://ascenthour.in` — Current Production Setup)
+### GitHub Pages via GitHub Actions (`https://ascenthour.in` — Automated CI/CD)
 
-Static exports build to `/out` via `next.config.mjs` (`output: "export"`) with custom domain config in `public/CNAME` and deploy cleanly to the `gh-pages` branch.
+Static exports build to `/out` via `next.config.mjs` (`output: "export"`) with custom domain config in `public/CNAME` and deploy automatically via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) using `actions/upload-pages-artifact` and `actions/deploy-pages`.
 
-Whenever you make changes locally:
+#### Publishing Approved Updates
+Whenever you push approved commits to `main`:
 
 ```bash
-# 1. Save and push your source code to main
 git add -A
 git commit -m "Update website"
 git push origin main
-
-# 2. Rebuild and publish the live static site to https://ascenthour.in
-npm run deploy
 ```
+
+GitHub Actions automatically runs `npm ci`, builds `out/` (`npm run build`), cancels deployment if the build fails, and publishes to `https://ascenthour.in/`. You can also trigger a manual build anytime under **GitHub → Actions → Deploy Ascent Hour Productions to GitHub Pages → Run workflow**.
+
+#### Contact Form Secret (GitHub Actions)
+Add `NEXT_PUBLIC_WEB3FORMS_KEY` (or `NEXT_PUBLIC_FORMSPREE_ID`) under **Repository Settings → Secrets and variables → Actions → Repository secrets** so Contact form submissions deliver live to `ascenthourmedia@gmail.com`.
+
+#### Rollback Instructions
+If a live deployment introduces an issue:
+1. **Recommended (Git revert on `main`)**:
+   ```bash
+   git revert HEAD
+   git push origin main
+   ```
+   GitHub Actions automatically rebuilds and restores the previous commit on `https://ascenthour.in/`.
+2. **Instant GitHub Pages Fallback**: Under **Settings → Pages → Build and deployment**, switch Source temporarily from **GitHub Actions** back to **Deploy from a branch (`gh-pages` / `/`)**, or re-run the last passing workflow under **Actions → Deploy Ascent Hour Productions to GitHub Pages → Re-run all jobs**.
+
+### Legacy Manual Fallback (`gh-pages` branch)
+
+`npm run deploy` (`scripts/deploy-gh-pages.mjs`) remains available for local manual emergency pushes to the `gh-pages` branch.
 
 ### Vercel (Alternative)
 
