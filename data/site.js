@@ -134,16 +134,6 @@ export const SITE = {
       "Based in Kochi, our work spans commercial productions, corporate narratives, fashion, lifestyle and technology. We approach each project with a clear understanding of its identity, audience and creative objectives.",
       "From concept development to final delivery, our focus remains on visual precision, consistency and purposeful execution.",
     ],
-    media: {
-      still: "/media/about/studio-still.webp",
-      alt: "Ascent Hour Productions studio frame placeholder in monochrome tones",
-      caption: "KOCHI PRODUCTION UNIT  ✧  PHASE 1 PLACEHOLDER",
-    },
-    stats: [
-      { value: "[XX]+", label: "Projects", note: "Commercial & Brand Films" },
-      { value: "[XX]+", label: "Brands", note: "Regional & National Partners" },
-      { value: "[XX]", label: "Years", note: "Craft in Motion" },
-    ],
   },
 
   services: {
