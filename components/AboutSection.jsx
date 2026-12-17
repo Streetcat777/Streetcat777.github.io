@@ -50,21 +50,42 @@ export default function AboutSection() {
     const linesWrap = el.querySelector(".about-lines-wrap");
     const statsWrap = el.querySelector(".about-stats-grid");
 
+    const revealLines = () => {
+      if (linesDone) return;
+      linesDone = true;
+      linesCtx = gsap.context(() => {
+        gsap.to(lines, {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.05,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+        });
+      }, sectionRef);
+      linesObserver.disconnect();
+    };
+
+    const revealStats = () => {
+      if (statsDone) return;
+      statsDone = true;
+      statsCtx = gsap.context(() => {
+        gsap.to(stats, {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.05,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+        });
+      }, sectionRef);
+      statsObserver.disconnect();
+    };
+
     const linesObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !linesDone) {
-          linesDone = true;
-          linesCtx = gsap.context(() => {
-            gsap.to(lines, {
-              y: 0,
-              opacity: 1,
-              duration: 0.4,
-              stagger: 0.05,
-              ease: "power3.out",
-              clearProps: "opacity,transform",
-            });
-          }, sectionRef);
-          linesObserver.disconnect();
+        if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
+          revealLines();
         }
       },
       { rootMargin: "160px 0px", threshold: 0.01 }
@@ -72,19 +93,8 @@ export default function AboutSection() {
 
     const statsObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !statsDone) {
-          statsDone = true;
-          statsCtx = gsap.context(() => {
-            gsap.to(stats, {
-              y: 0,
-              opacity: 1,
-              duration: 0.4,
-              stagger: 0.05,
-              ease: "power3.out",
-              clearProps: "opacity,transform",
-            });
-          }, sectionRef);
-          statsObserver.disconnect();
+        if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
+          revealStats();
         }
       },
       { rootMargin: "160px 0px", threshold: 0.01 }
@@ -93,10 +103,24 @@ export default function AboutSection() {
     if (linesWrap) linesObserver.observe(linesWrap);
     if (statsWrap) statsObserver.observe(statsWrap);
 
+    const onScrollSafety = () => {
+      if (!linesDone && linesWrap && linesWrap.getBoundingClientRect().top <= window.innerHeight + 160) {
+        revealLines();
+      }
+      if (!statsDone && statsWrap && statsWrap.getBoundingClientRect().top <= window.innerHeight + 160) {
+        revealStats();
+      }
+      if (linesDone && statsDone) {
+        window.removeEventListener("scroll", onScrollSafety);
+      }
+    };
+    window.addEventListener("scroll", onScrollSafety, { passive: true });
+
     return () => {
       warmObserver.disconnect();
       linesObserver.disconnect();
       statsObserver.disconnect();
+      window.removeEventListener("scroll", onScrollSafety);
       linesCtx?.revert();
       statsCtx?.revert();
     };

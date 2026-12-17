@@ -97,23 +97,32 @@ export default function ServicesSection() {
           clearProps: "opacity,transform",
         });
       }, sectionRef);
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollSafety);
     };
 
     gsap.set(cards, { y: 16, opacity: 0 });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
           triggerReveal();
-          observer.disconnect();
         }
       },
       { rootMargin: "200px 0px", threshold: 0.01 }
     );
 
+    const onScrollSafety = () => {
+      if (!done && grid && grid.getBoundingClientRect().top <= window.innerHeight + 200) {
+        triggerReveal();
+      }
+    };
+
     if (grid) observer.observe(grid);
+    window.addEventListener("scroll", onScrollSafety, { passive: true });
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", onScrollSafety);
       ctx?.revert();
     };
   }, []);

@@ -52,7 +52,19 @@ export default function SmoothScroll() {
     };
     document.addEventListener("click", onAnchorClick);
 
+    // If visitor opened a section anchor directly (e.g. /#about), jump to it once intro unlocks scrolling
+    let hashTimer = 0;
+    if (window.location.hash && window.location.hash.length > 1) {
+      const target = document.querySelector(window.location.hash);
+      if (target) {
+        hashTimer = window.setTimeout(() => {
+          lenis.scrollTo(target, { immediate: true });
+        }, 60);
+      }
+    }
+
     return () => {
+      if (hashTimer) window.clearTimeout(hashTimer);
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener("resize", onResize);
       gsap.ticker.remove(onTick);
