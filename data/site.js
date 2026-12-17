@@ -280,4 +280,210 @@ export const SITE = {
       },
     ],
   },
+
+  termsAndConditions: {
+    title: "Terms & Conditions",
+    subtitle: "Ascent Hour Productions",
+    updated: "December 2026",
+    sections: [
+      {
+        heading: "1. Introduction",
+        paragraphs: [
+          "This website, https://ascenthour.in/, is operated by Ascent Hour Productions, an independent creative production studio based in Kochi, Kerala, India.",
+          "Throughout this website, the terms “we”, “us” and “our” refer to Ascent Hour Productions.",
+          "By accessing our website or engaging our services, you agree to these Terms & Conditions, where applicable, together with any separately agreed project quotation or service agreement.",
+        ],
+      },
+      {
+        heading: "2. Scope of Services",
+        paragraphs: [
+          "Ascent Hour Productions provides creative and professional production services, including:",
+        ],
+        bullets: [
+          "Commercial and cinematic videography",
+          "Corporate and documentary content",
+          "Fashion and lifestyle productions",
+          "Product photography and videography",
+          "Social media content production",
+          "Creative direction",
+          "Editing and post-production",
+        ],
+        afterParagraphs: [
+          "The scope, deliverables, pricing and production requirements of each project shall be established through a mutually approved quotation or service agreement.",
+        ],
+      },
+      {
+        heading: "3. Bookings and Payments",
+        paragraphs: [
+          "Project bookings are subject to availability and written confirmation.",
+          "Unless otherwise agreed in writing:",
+        ],
+        bullets: [
+          "A 50% advance payment is required to confirm a production booking.",
+          "The remaining 50% shall be payable before the release of final deliverables.",
+          "Additional services outside the agreed project scope may incur additional charges.",
+          "Travel, accommodation, equipment rentals, location charges and other production-related expenses shall be communicated to the client where applicable.",
+          "Applicable taxes shall be charged in accordance with prevailing regulations.",
+        ],
+        afterParagraphs: [
+          "Production dates shall be considered confirmed upon receipt of the agreed advance payment and written approval of the project terms.",
+        ],
+      },
+      {
+        heading: "4. Pricing and Quotations",
+        paragraphs: [
+          "All quotations are based on the specific requirements, production complexity, duration and deliverables of the project.",
+          "Changes to an approved project brief may require a revised quotation.",
+          "Ascent Hour Productions reserves the right to revise its general service pricing. Such revisions shall not affect previously confirmed projects unless mutually agreed.",
+        ],
+      },
+      {
+        heading: "5. Cancellations and Rescheduling",
+        paragraphs: [
+          "Clients requesting cancellation or rescheduling must communicate their request in writing.",
+          "Unless otherwise specified in the project agreement, the following cancellation charges shall apply:",
+        ],
+        bullets: [
+          "More than 14 days before the confirmed production date: 25% of the agreed project value.",
+          "Between 7 and 14 days before the confirmed production date: 50% of the agreed project value.",
+          "Less than 7 days before the confirmed production date: 75% of the agreed project value.",
+          "On the production date or after production has commenced: up to 100% of the agreed project value, depending on work completed and commitments incurred.",
+        ],
+        afterParagraphs: [
+          "Cancellation charges shall be reasonable and proportionate to work performed, resources committed and losses incurred, subject to applicable law.",
+          "Any advance payment received shall be adjusted against the applicable cancellation charges. Non-recoverable third-party expenses may also be payable where previously agreed, without double recovery.",
+          "Rescheduling is subject to availability and may involve additional production expenses.",
+        ],
+      },
+      {
+        heading: "6. Refund Policy",
+        paragraphs: [
+          "Where a refund is applicable, the amount shall be determined based on the agreed project terms, completed work and reasonable non-recoverable expenses.",
+          "Approved refunds shall ordinarily be processed within 7–14 business days.",
+          "Where Ascent Hour Productions cancels a project and cannot provide a mutually acceptable alternative, payments relating to services not delivered shall be refunded, subject to applicable law.",
+          "Nothing in this policy limits any mandatory statutory consumer rights.",
+        ],
+      },
+      {
+        heading: "7. Revisions and Additional Work",
+        paragraphs: [
+          "Unless otherwise agreed, each project includes up to two rounds of reasonable revisions within the approved creative brief.",
+          "Additional revisions, substantial changes to the original concept, reshoots or new deliverables may incur additional charges.",
+          "Clients are responsible for providing clear and consolidated feedback within the agreed review period.",
+        ],
+      },
+      {
+        heading: "8. Project Delivery",
+        paragraphs: [
+          "Estimated delivery timelines shall be communicated during project confirmation.",
+          "Delivery schedules may be affected by changes in project scope, delayed client feedback, outstanding payments, unforeseen circumstances or third-party dependencies.",
+          "Final deliverables shall be provided digitally in the formats and resolutions agreed upon before production.",
+        ],
+      },
+      {
+        heading: "9. Intellectual Property and Usage Rights",
+        paragraphs: [
+          "Ownership, licensing and usage rights relating to final productions shall be determined by the applicable project agreement.",
+          "Unless expressly agreed otherwise in writing, Ascent Hour Productions retains its rights in original production materials, editing project files, creative assets and raw footage, subject to applicable law and third-party rights.",
+          "The client shall receive the agreed usage rights for final deliverables upon completion of payment.",
+          "Music, stock footage, fonts and other third-party assets remain subject to their respective licensing conditions.",
+        ],
+      },
+      {
+        heading: "10. Raw Footage and Project Files",
+        paragraphs: [
+          "Raw footage, unedited photographs, editing project files and working production assets are not included in standard project deliverables unless expressly specified in the quotation.",
+          "Requests for such materials may be subject to additional charges, availability and applicable licensing restrictions.",
+        ],
+      },
+      {
+        heading: "11. Portfolio and Promotional Usage",
+        paragraphs: [
+          "Subject to client approval, confidentiality obligations and applicable rights, Ascent Hour Productions may showcase completed productions on its website, social media platforms, showreels and promotional materials.",
+          "Confidential, unreleased or restricted client content shall not be publicly disclosed without appropriate authorisation.",
+        ],
+      },
+      {
+        heading: "12. Client Responsibilities",
+        paragraphs: ["Clients are responsible for:"],
+        bullets: [
+          "Providing accurate project information and requirements.",
+          "Obtaining necessary permissions for locations, participants and materials under their control.",
+          "Providing timely approvals and feedback.",
+          "Ensuring that materials supplied for production do not infringe third-party rights.",
+          "Completing payments in accordance with agreed terms.",
+        ],
+      },
+      {
+        heading: "13. Confidentiality",
+        paragraphs: [
+          "Ascent Hour Productions respects the confidentiality of client information, unpublished campaigns, internal communications and sensitive production materials.",
+          "Confidential information shall not be disclosed to unauthorised parties except where necessary for project execution, with appropriate safeguards, or where required by law.",
+          "Additional confidentiality requirements may be established through a separate non-disclosure agreement.",
+        ],
+      },
+      {
+        heading: "14. Force Majeure",
+        paragraphs: [
+          "Neither party shall be responsible for delays or inability to perform obligations caused by circumstances reasonably beyond its control, including natural disasters, severe weather, government restrictions, emergencies and significant infrastructure disruptions.",
+          "Both parties shall make reasonable efforts to arrange alternative production dates or appropriate settlements.",
+        ],
+      },
+      {
+        heading: "15. Website Content and Copyright",
+        paragraphs: [
+          "All original branding, logos, graphics, photographs, videos, written content and other materials displayed on this website are owned by or licensed to Ascent Hour Productions or their respective rights holders.",
+          "Unauthorised reproduction, distribution, commercial exploitation or modification of protected website content is prohibited, except where permitted by law.",
+        ],
+      },
+      {
+        heading: "16. Prohibited Use",
+        paragraphs: ["Users must not use this website to:"],
+        bullets: [
+          "Engage in unlawful or fraudulent activities.",
+          "Infringe intellectual property rights.",
+          "Submit false or misleading information.",
+          "Distribute malicious software or harmful content.",
+          "Collect personal information without authorisation.",
+          "Interfere with website security or functionality.",
+        ],
+      },
+      {
+        heading: "17. Third-Party Links",
+        paragraphs: [
+          "Our website may contain links to external websites, social media platforms and third-party services.",
+          "Ascent Hour Productions is not responsible for the content, availability or privacy practices of independently operated third-party platforms.",
+        ],
+      },
+      {
+        heading: "18. Limitation of Liability",
+        paragraphs: [
+          "Ascent Hour Productions shall exercise reasonable professional care in delivering its services.",
+          "To the extent permitted by applicable law, liability for claims arising from a specific project shall generally be limited to the fees paid for that project.",
+          "Nothing in these Terms excludes liability that cannot lawfully be excluded, including applicable liability for fraud, wilful misconduct or mandatory statutory obligations.",
+        ],
+      },
+      {
+        heading: "19. Changes to These Terms",
+        paragraphs: [
+          "Ascent Hour Productions reserves the right to update these Terms & Conditions periodically.",
+          "Updated terms shall apply prospectively upon publication. Previously confirmed projects shall remain governed by their agreed contractual terms unless otherwise mutually agreed.",
+        ],
+      },
+      {
+        heading: "20. Governing Law and Jurisdiction",
+        paragraphs: [
+          "These Terms & Conditions shall be governed by the applicable laws of India.",
+          "The parties shall first attempt to resolve disputes through good-faith discussion.",
+          "Unresolved disputes shall be subject to the jurisdiction of competent courts in Ernakulam, Kerala, without restricting any mandatory statutory remedies available to consumers.",
+        ],
+      },
+      {
+        heading: "21. Contact Information",
+        paragraphs: [
+          "For enquiries regarding these Terms & Conditions, please contact Ascent Hour Productions (Kochi, Kerala, India) via our official website enquiry form at https://ascenthour.in/ or Instagram (@ascenthour).",
+        ],
+      },
+    ],
+  },
 };

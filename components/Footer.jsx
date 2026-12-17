@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SITE } from "@/data/site";
 import PrivacyModal from "@/components/PrivacyModal";
+import TermsModal from "@/components/TermsModal";
 import BrandLogo from "@/components/BrandLogo";
 
 /**
@@ -15,6 +16,7 @@ import BrandLogo from "@/components/BrandLogo";
  */
 export default function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
   return (
     <>
@@ -100,19 +102,39 @@ export default function Footer() {
 
           {/* Bottom Bar */}
           <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/12 pt-8 text-xs font-light text-grey-400 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={() => setPrivacyOpen(true)}
-              className="underline decoration-white/20 underline-offset-4 transition-colors hover:text-grey-100 cursor-pointer"
-            >
-              Privacy Policy
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="underline decoration-white/20 underline-offset-4 transition-colors hover:text-grey-100 cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setTermsOpen(true)}
+                  className="underline decoration-white/20 underline-offset-4 transition-colors hover:text-grey-100 cursor-pointer"
+                >
+                  Terms &amp; Conditions
+                </button>
+                <Link
+                  href="/terms/"
+                  aria-label="Open full Terms and Conditions page"
+                  title="Open full Terms & Conditions page"
+                  className="text-grey-500 transition-colors hover:text-grey-100"
+                >
+                  ↗
+                </Link>
+              </div>
+            </div>
             <p>{SITE.brand.copyright}</p>
           </div>
         </div>
       </footer>
 
       <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} />
     </>
   );
 }
