@@ -120,6 +120,7 @@ export default function Footer() {
                 </button>
                 <Link
                   href="/terms/"
+                  prefetch={false}
                   aria-label="Open full Terms and Conditions page"
                   title="Open full Terms & Conditions page"
                   className="text-grey-500 transition-colors hover:text-grey-100"
