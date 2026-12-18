@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/data/site";
 import GlowButton from "@/components/GlowButton";
 import WaveLayers from "@/components/WaveLayers";
@@ -32,7 +32,9 @@ export default function ContactSection() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // "idle" | "submitting" | "success" | "error"
   const [statusMsg, setStatusMsg] = useState("");
+  const [canRetry, setCanRetry] = useState(false);
   const [focusRequest, setFocusRequest] = useState(null);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (!focusRequest?.key) return;
@@ -106,16 +108,17 @@ export default function ContactSection() {
     if (status === "success" || status === "error") {
       setStatus("idle");
       setStatusMsg("");
+      setCanRetry(false);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (status === "submitting") return;
+  const submitEnquiry = async () => {
+    if (submittingRef.current || status === "submitting") return;
 
     // Silent honeypot reject for automated bots
     if (form.botcheck) {
       setStatus("success");
+      setCanRetry(false);
       setStatusMsg(SITE.contact.form.successMessage);
       return;
     }
@@ -124,6 +127,7 @@ export default function ContactSection() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatus("error");
+      setCanRetry(false);
       setStatusMsg("Please complete the highlighted required fields.");
       const firstInvalidKey = ["name", "email", "message"].find((k) => validationErrors[k]);
       if (firstInvalidKey) {
@@ -140,13 +144,16 @@ export default function ContactSection() {
 
     if (!web3Key && !formspreeId) {
       setStatus("error");
+      setCanRetry(false);
       setStatusMsg(
-        `Enquiry delivery is temporarily unavailable. Please reach us directly at ${SITE.contact.email} or via WhatsApp.`
+        "Enquiry delivery is temporarily unavailable. Please reach us directly via email or WhatsApp below."
       );
       return;
     }
 
+    submittingRef.current = true;
     setStatus("submitting");
+    setCanRetry(false);
     setStatusMsg("");
 
     const trimmedName = form.name.trim();
@@ -185,7 +192,7 @@ export default function ContactSection() {
         } catch {
           data = {};
         }
-        if (!res.ok || !data.success) {
+        if (!res.ok || data?.success !== true) {
           const reason =
             typeof data?.message === "string" && data.message.trim()
               ? data.message.trim()
@@ -216,15 +223,15 @@ export default function ContactSection() {
       }
 
       setStatus("success");
+      setCanRetry(false);
       setStatusMsg(SITE.contact.form.successMessage);
       setErrors({});
       setForm(INITIAL_FORM);
     } catch (err) {
       setStatus("error");
+      setCanRetry(true);
       if (err?.name === "AbortError") {
-        setStatusMsg(
-          `The request timed out. Please try again or reach us directly at ${SITE.contact.email} or via WhatsApp.`
-        );
+        setStatusMsg("The request timed out before confirmation was received.");
       } else {
         const rawMsg = typeof err?.message === "string" ? err.message.trim() : "";
         const isNetworkErr =
@@ -236,13 +243,17 @@ export default function ContactSection() {
           : isSensitive
           ? "service configuration issue"
           : rawMsg;
-        setStatusMsg(
-          `Unable to send your enquiry (${detail}). Please try again or reach us directly at ${SITE.contact.email} or via WhatsApp.`
-        );
+        setStatusMsg(`Unable to send your enquiry (${detail}).`);
       }
     } finally {
       window.clearTimeout(timeoutId);
+      submittingRef.current = false;
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submitEnquiry();
   };
 
   return (
@@ -585,7 +596,35 @@ export default function ContactSection() {
                           : "border-grey-500/40 bg-white/80 text-grey-900"
                       }`}
                     >
-                      {statusMsg}
+                      <p>{statusMsg}</p>
+                      {status === "error" && (canRetry || (!process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() && !process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim())) && Object.keys(errors).length === 0 && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-2.5 text-[11px]">
+                          {canRetry && (
+                            <button
+                              type="button"
+                              onClick={submitEnquiry}
+                              disabled={status === "submitting"}
+                              className="cursor-pointer rounded-full border border-white/35 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15 disabled:opacity-50"
+                            >
+                              Retry Send
+                            </button>
+                          )}
+                          <a
+                            href={SITE.contact.emailHref}
+                            className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white"
+                          >
+                            Email {SITE.contact.email}
+                          </a>
+                          <a
+                            href={SITE.contact.whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white"
+                          >
+                            WhatsApp Studio
+                          </a>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
