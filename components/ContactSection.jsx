@@ -6,11 +6,20 @@ import GlowButton from "@/components/GlowButton";
 import WaveLayers from "@/components/WaveLayers";
 import SectionFooter from "@/components/SectionFooter";
 
+const FIELD_LIMITS = {
+  name: 100,
+  email: 254,
+  company: 120,
+  message: 2000,
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 const INITIAL_FORM = {
   name: "",
   email: "",
   company: "",
-  projectType: SITE.contact.form.projectTypes[0],
+  projectType: "",
   message: "",
   botcheck: false,
 };
@@ -18,23 +27,97 @@ const INITIAL_FORM = {
 const FIELD_IDS = {
   name: "enquiry-name",
   email: "enquiry-email",
+  company: "enquiry-company",
+  projectType: "enquiry-project-type",
   message: "enquiry-message",
 };
+
+const VALIDATION_ORDER = ["name", "email", "company", "projectType", "message"];
+
+function validateField(field, rawValue) {
+  const value = typeof rawValue === "string" ? rawValue : "";
+  const trimmed = value.trim();
+
+  switch (field) {
+    case "name":
+      if (!trimmed) return "Name is required.";
+      if (value.length > FIELD_LIMITS.name) {
+        return `Max ${FIELD_LIMITS.name} characters.`;
+      }
+      return "";
+    case "email":
+      if (!trimmed) return "Email is required.";
+      if (value.length > FIELD_LIMITS.email) {
+        return `Max ${FIELD_LIMITS.email} characters.`;
+      }
+      if (!EMAIL_PATTERN.test(trimmed)) return "Enter a valid email.";
+      return "";
+    case "company":
+      if (value.length > FIELD_LIMITS.company) {
+        return `Max ${FIELD_LIMITS.company} characters.`;
+      }
+      return "";
+    case "projectType":
+      if (!value || !SITE.contact.form.projectTypes.includes(value)) {
+        return "Select a project type.";
+      }
+      return "";
+    case "message":
+      if (!trimmed) return "Enter your project brief.";
+      if (value.length > FIELD_LIMITS.message) {
+        return `Max ${FIELD_LIMITS.message} characters.`;
+      }
+      return "";
+    default:
+      return "";
+  }
+}
+
+function controlStateClasses(hasError) {
+  return hasError
+    ? "border-grey-900 bg-white ring-2 ring-grey-900/20 shadow-[inset_0_0_0_1px_rgba(17,17,17,0.28)]"
+    : "border-grey-400 bg-white/90";
+}
+
+function FieldError({ id, message }) {
+  if (!message) return null;
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="flex items-center gap-1.5 text-xs font-medium leading-5 text-grey-950"
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-grey-900/45 text-[9px] font-semibold"
+      >
+        !
+      </span>
+      <span>{message}</span>
+    </p>
+  );
+}
 
 /**
  * Contact / Enquiry Section:
  * - Left: Email, Phone/WhatsApp with Click-to-Chat button, Instagram, Kochi location
  * - Right: Mockup-styled pale-grey glass card (#ECEFF0) with pill inputs,
- *   validation, checkbox honeypot field, and Web3Forms / Formspree integration
+ *   live validation, checkbox honeypot field, and Web3Forms / Formspree integration
  */
 export default function ContactSection() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // "idle" | "submitting" | "success" | "error"
+  const [touched, setTouched] = useState({});
+  const [submittedOnce, setSubmittedOnce] = useState(false);
+  const [status, setStatus] = useState("idle"); // "idle" | "submitting" | "validation" | "error" | "success"
   const [statusMsg, setStatusMsg] = useState("");
   const [canRetry, setCanRetry] = useState(false);
   const [focusRequest, setFocusRequest] = useState(null);
   const submittingRef = useRef(false);
+
+  const web3Key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() || "";
+  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim() || "";
+  const hasDeliveryProvider = Boolean(web3Key || formspreeId);
 
   useEffect(() => {
     if (!focusRequest?.key) return;
@@ -83,33 +166,55 @@ export default function ContactSection() {
     return () => window.cancelAnimationFrame(rafId);
   }, [focusRequest]);
 
-  const validate = () => {
+  const validateAll = (currentForm = form) => {
     const nextErrors = {};
-    if (!form.name.trim()) {
-      nextErrors.name = "Name is required.";
-    }
-    if (!form.email.trim()) {
-      nextErrors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = "Enter a valid email.";
-    }
-    if (!form.message.trim()) {
-      nextErrors.message = "Enter your project brief.";
+    for (const field of VALIDATION_ORDER) {
+      const msg = validateField(field, currentForm[field]);
+      if (msg) {
+        nextErrors[field] = msg;
+      }
     }
     return nextErrors;
+  };
+
+  const syncValidationState = (field, nextValue, forceValidate = false) => {
+    const shouldValidate =
+      forceValidate || submittedOnce || Boolean(errors[field]) || Boolean(touched[field]);
+
+    if (!shouldValidate) return;
+
+    const fieldError = validateField(field, nextValue);
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (fieldError) {
+        next[field] = fieldError;
+      } else {
+        delete next[field];
+      }
+      return next;
+    });
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
+
     if (status === "success" || status === "error") {
       setStatus("idle");
       setStatusMsg("");
       setCanRetry(false);
     }
+
+    syncValidationState(name, value, false);
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const hasContent = typeof value === "string" && value.length > 0;
+    if (!hasContent && !submittedOnce && !errors[name]) return;
+
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    syncValidationState(name, value, true);
   };
 
   const submitEnquiry = async () => {
@@ -123,13 +228,14 @@ export default function ContactSection() {
       return;
     }
 
-    const validationErrors = validate();
+    setSubmittedOnce(true);
+    const validationErrors = validateAll(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setStatus("error");
+      setStatus("validation");
       setCanRetry(false);
       setStatusMsg("Please complete the highlighted required fields.");
-      const firstInvalidKey = ["name", "email", "message"].find((k) => validationErrors[k]);
+      const firstInvalidKey = VALIDATION_ORDER.find((k) => validationErrors[k]);
       if (firstInvalidKey) {
         setFocusRequest((prev) => ({
           key: firstInvalidKey,
@@ -139,10 +245,7 @@ export default function ContactSection() {
       return;
     }
 
-    const web3Key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim();
-    const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim();
-
-    if (!web3Key && !formspreeId) {
+    if (!hasDeliveryProvider) {
       setStatus("error");
       setCanRetry(false);
       setStatusMsg(
@@ -226,6 +329,8 @@ export default function ContactSection() {
       setCanRetry(false);
       setStatusMsg(SITE.contact.form.successMessage);
       setErrors({});
+      setTouched({});
+      setSubmittedOnce(false);
       setForm(INITIAL_FORM);
     } catch (err) {
       setStatus("error");
@@ -411,28 +516,24 @@ export default function ContactSection() {
                       name="name"
                       type="text"
                       required
+                      aria-required="true"
                       autoComplete="name"
+                      inputMode="text"
+                      autoCapitalize="words"
+                      enterKeyHint="next"
+                      maxLength={FIELD_LIMITS.name}
                       value={form.name}
                       onChange={handleChange}
+                      onBlur={handleBlur}
                       placeholder="YOUR NAME"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? "enquiry-name-error" : undefined}
-                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border px-5 py-3.5 text-sm text-grey-950 transition-colors placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${controlStateClasses(
                         errors.name
-                          ? "border-grey-950 ring-1 ring-grey-950/35"
-                          : "border-grey-400"
-                      }`}
+                      )}`}
                     />
-                    <div className="mt-1.5 min-h-[20px] pl-4">
-                      {errors.name && (
-                        <p
-                          id="enquiry-name-error"
-                          role="alert"
-                          className="text-xs font-medium leading-5 text-grey-950"
-                        >
-                          {errors.name}
-                        </p>
-                      )}
+                    <div className="mt-1.5 flex min-h-[20px] items-center pl-4">
+                      <FieldError id="enquiry-name-error" message={errors.name} />
                     </div>
                   </div>
 
@@ -449,33 +550,31 @@ export default function ContactSection() {
                       name="email"
                       type="email"
                       required
+                      aria-required="true"
                       autoComplete="email"
+                      inputMode="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      maxLength={FIELD_LIMITS.email}
                       value={form.email}
                       onChange={handleChange}
+                      onBlur={handleBlur}
                       placeholder="YOUR EMAIL"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "enquiry-email-error" : undefined}
-                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border px-5 py-3.5 text-sm text-grey-950 transition-colors placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${controlStateClasses(
                         errors.email
-                          ? "border-grey-950 ring-1 ring-grey-950/35"
-                          : "border-grey-400"
-                      }`}
+                      )}`}
                     />
-                    <div className="mt-1.5 min-h-[20px] pl-4">
-                      {errors.email && (
-                        <p
-                          id="enquiry-email-error"
-                          role="alert"
-                          className="text-xs font-medium leading-5 text-grey-950"
-                        >
-                          {errors.email}
-                        </p>
-                      )}
+                    <div className="mt-1.5 flex min-h-[20px] items-center pl-4">
+                      <FieldError id="enquiry-email-error" message={errors.email} />
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-5 gap-y-5 pb-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
                   {/* Company */}
                   <div data-field-group="company" className="scroll-mt-[96px] sm:scroll-mt-[106px]">
                     <label
@@ -489,11 +588,23 @@ export default function ContactSection() {
                       name="company"
                       type="text"
                       autoComplete="organization"
+                      inputMode="text"
+                      autoCapitalize="words"
+                      enterKeyHint="next"
+                      maxLength={FIELD_LIMITS.company}
                       value={form.company}
                       onChange={handleChange}
+                      onBlur={handleBlur}
                       placeholder="BRAND / COMPANY"
-                      className="scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
+                      aria-invalid={Boolean(errors.company)}
+                      aria-describedby={errors.company ? "enquiry-company-error" : undefined}
+                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border px-5 py-3.5 text-sm text-grey-950 transition-colors placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${controlStateClasses(
+                        errors.company
+                      )}`}
                     />
+                    <div className="mt-1.5 flex min-h-[20px] items-center pl-4">
+                      <FieldError id="enquiry-company-error" message={errors.company} />
+                    </div>
                   </div>
 
                   {/* Project Type */}
@@ -502,18 +613,26 @@ export default function ContactSection() {
                       htmlFor="enquiry-project-type"
                       className="mb-1.5 block pl-4 text-[10px] font-medium uppercase tracking-[0.22em] text-grey-700"
                     >
-                      Project Type
+                      Project Type *
                     </label>
                     <div className="relative">
                       <select
                         id="enquiry-project-type"
                         name="projectType"
+                        required
+                        aria-required="true"
                         value={form.projectType}
                         onChange={handleChange}
-                        className="scroll-mt-[96px] sm:scroll-mt-[106px] w-full appearance-none rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 pr-10 text-sm text-grey-950 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
+                        onBlur={handleBlur}
+                        aria-invalid={Boolean(errors.projectType)}
+                        aria-describedby={errors.projectType ? "enquiry-project-type-error" : undefined}
+                        className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full appearance-none rounded-full border px-5 py-3.5 pr-10 text-sm transition-colors focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                          form.projectType === "" ? "text-grey-600" : "text-grey-950"
+                        } ${controlStateClasses(errors.projectType)}`}
                       >
+                        <option value="">Select Project Type</option>
                         {SITE.contact.form.projectTypes.map((type) => (
-                          <option key={type} value={type}>
+                          <option key={type} value={type} className="text-grey-950">
                             {type}
                           </option>
                         ))}
@@ -524,6 +643,9 @@ export default function ContactSection() {
                       >
                         ▾
                       </span>
+                    </div>
+                    <div className="mt-1.5 flex min-h-[20px] items-center pl-4">
+                      <FieldError id="enquiry-project-type-error" message={errors.projectType} />
                     </div>
                   </div>
                 </div>
@@ -541,27 +663,34 @@ export default function ContactSection() {
                     name="message"
                     rows={4}
                     required
+                    aria-required="true"
+                    inputMode="text"
+                    autoCapitalize="sentences"
+                    maxLength={FIELD_LIMITS.message}
                     value={form.message}
                     onChange={handleChange}
+                    onBlur={handleBlur}
                     placeholder="TELL US ABOUT YOUR PROJECT, TIMELINE & VISION"
                     aria-invalid={Boolean(errors.message)}
-                    aria-describedby={errors.message ? "enquiry-message-error" : undefined}
-                    className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-3xl border bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y ${
+                    aria-describedby={errors.message ? "enquiry-message-error enquiry-message-count" : "enquiry-message-count"}
+                    className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-3xl border px-5 py-4 text-sm text-grey-950 transition-colors placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y ${controlStateClasses(
                       errors.message
-                        ? "border-grey-950 ring-1 ring-grey-950/35"
-                        : "border-grey-400"
-                    }`}
+                    )}`}
                   />
-                  <div className="mt-1.5 min-h-[20px] pl-4">
-                    {errors.message && (
-                      <p
-                        id="enquiry-message-error"
-                        role="alert"
-                        className="text-xs font-medium leading-5 text-grey-950"
-                      >
-                        {errors.message}
-                      </p>
-                    )}
+                  <div className="mt-1.5 flex min-h-[20px] items-center justify-between gap-3 px-4">
+                    <div>
+                      <FieldError id="enquiry-message-error" message={errors.message} />
+                    </div>
+                    <span
+                      id="enquiry-message-count"
+                      className={`text-[10px] tracking-[0.12em] tabular-nums ${
+                        form.message.length >= FIELD_LIMITS.message - 100
+                          ? "font-medium text-grey-950"
+                          : "font-light text-grey-600"
+                      }`}
+                    >
+                      {form.message.length} / {FIELD_LIMITS.message}
+                    </span>
                   </div>
                 </div>
 
@@ -571,7 +700,7 @@ export default function ContactSection() {
                     type="submit"
                     variant="gradient"
                     disabled={status === "submitting"}
-                    className="px-9 py-3.5 text-xs font-medium uppercase tracking-[0.22em] text-white disabled:opacity-65"
+                    className="px-9 py-3.5 text-xs font-medium uppercase tracking-[0.22em] text-white disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grey-950 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ECEFF0]"
                   >
                     <span className="whitespace-nowrap">
                       {status === "submitting" ? "Sending..." : SITE.contact.form.submitLabel}
@@ -585,48 +714,49 @@ export default function ContactSection() {
 
                 {/* Fixed-Height Live Region Feedback (prevents vertical layout jumps) */}
                 <div className="min-h-[72px] sm:min-h-[54px]">
-                  {statusMsg && (
-                    <div
-                      id="enquiry-form-status"
-                      role={status === "error" ? "alert" : "status"}
-                      aria-live="polite"
-                      className={`rounded-2xl border px-4 py-3 text-xs leading-snug sm:leading-relaxed ${
-                        status === "error"
-                          ? "border-grey-800 bg-grey-900 text-grey-50"
-                          : "border-grey-500/40 bg-white/80 text-grey-900"
-                      }`}
-                    >
-                      <p>{statusMsg}</p>
-                      {status === "error" && (canRetry || (!process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() && !process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim())) && Object.keys(errors).length === 0 && (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-2.5 text-[11px]">
-                          {canRetry && (
-                            <button
-                              type="button"
-                              onClick={submitEnquiry}
-                              disabled={status === "submitting"}
-                              className="cursor-pointer rounded-full border border-white/35 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15 disabled:opacity-50"
+                  {statusMsg &&
+                    !(status === "validation" && Object.keys(errors).length === 0) && (
+                      <div
+                        id="enquiry-form-status"
+                        role={status === "error" || status === "validation" ? "alert" : "status"}
+                        aria-live="polite"
+                        className={`rounded-2xl border px-4 py-3 text-xs leading-snug sm:leading-relaxed ${
+                          status === "error" || status === "validation"
+                            ? "border-grey-800 bg-grey-900 text-grey-50"
+                            : "border-grey-500/40 bg-white/80 text-grey-900"
+                        }`}
+                      >
+                        <p>{statusMsg}</p>
+                        {status === "error" && (canRetry || !hasDeliveryProvider) && (
+                          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-2.5 text-[11px]">
+                            {canRetry && (
+                              <button
+                                type="button"
+                                onClick={submitEnquiry}
+                                disabled={status === "submitting"}
+                                className="cursor-pointer rounded-full border border-white/35 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50"
+                              >
+                                Retry Send
+                              </button>
+                            )}
+                            <a
+                              href={SITE.contact.emailHref}
+                              className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                             >
-                              Retry Send
-                            </button>
-                          )}
-                          <a
-                            href={SITE.contact.emailHref}
-                            className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white"
-                          >
-                            Email {SITE.contact.email}
-                          </a>
-                          <a
-                            href={SITE.contact.whatsappHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white"
-                          >
-                            WhatsApp Studio
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                              Email {SITE.contact.email}
+                            </a>
+                            <a
+                              href={SITE.contact.whatsappHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              WhatsApp Studio
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    )}
                 </div>
               </form>
             </div>
