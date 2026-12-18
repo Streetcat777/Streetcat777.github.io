@@ -3,15 +3,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { SITE } from "@/data/site";
-import GlowButton from "@/components/GlowButton";
 import { useIntro } from "@/components/IntroContext";
 
 /**
  * Full-screen cinematic Hero section:
- * - Painted immediately underneath the intro using ocean-wave-soft.jpg (zero flash on hand-off)
- * - Uses CSS .hero-anim-initial + synchronous useLayoutEffect so there is zero 1-frame flash
- *   when introDone triggers the masked line-by-line serif reveal
- * - Carries the ocean wave cleanly into the hero before gently fading hero.mp4 over it
+ * - Painted immediately underneath the intro using ocean-wave-soft.webp (zero flash on hand-off)
+ * - Synchronized GSAP stagger reveal triggered immediately on intro completion
+ * - Smooth anchor navigation to #work ("Explore Our Work ↗") and #contact ("Start a Project")
+ * - Pauses 1080p background cloud timelapse automatically when off-screen, tab-hidden, or behind modals
  */
 export default function Hero() {
   const scenes = SITE.hero.scenes;
@@ -19,6 +18,11 @@ export default function Hero() {
 
   const [activeScene, setActiveScene] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === "undefined" || document.visibilityState === "visible"
+  );
+  const [modalOpen, setModalOpen] = useState(false);
   const [lowBandwidth, setLowBandwidth] = useState(false);
   const [videoReady, setVideoReady] = useState({});
   const [videoDelayElapsed, setVideoDelayElapsed] = useState(false);
@@ -59,7 +63,36 @@ export default function Hero() {
     };
   }, []);
 
-  // Run masked Hero text stagger synchronously via useLayoutEffect when introDone turns true (zero 1-frame pop)
+  // Pause 1080p hero video immediately when scrolled off-screen, tab-hidden, or behind a modal
+  useEffect(() => {
+    const heroEl = heroRootRef.current;
+    if (!heroEl) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroInView(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: 0.01 }
+    );
+    observer.observe(heroEl);
+
+    const onVisibility = () => {
+      setTabVisible(document.visibilityState === "visible");
+    };
+    const onModalChange = (e) => {
+      setModalOpen(Boolean(e?.detail?.open));
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("ascent:modal-open", onModalChange);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("ascent:modal-open", onModalChange);
+    };
+  }, []);
+
+  // Refined staggered opacity + transform reveal triggered on intro completion
   useLayoutEffect(() => {
     if (!introDone) return;
 
@@ -80,18 +113,18 @@ export default function Hero() {
 
           tl.fromTo(
             ".hero-eyebrow-reveal",
-            { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", clearProps: "transform" },
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5, ease: "power3.out", clearProps: "transform" },
             0.02
           )
             .fromTo(
               ".hero-mask-word",
-              { yPercent: 108, opacity: 0 },
+              { yPercent: 105, opacity: 0 },
               {
                 yPercent: 0,
                 opacity: 1,
-                duration: 0.85,
-                stagger: 0.13,
+                duration: 0.8,
+                stagger: 0.12,
                 ease: "power3.out",
                 clearProps: "transform",
               },
@@ -99,16 +132,16 @@ export default function Hero() {
             )
             .fromTo(
               ".hero-fade-up",
-              { y: 16, opacity: 0 },
+              { y: 14, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.65,
+                duration: 0.6,
                 stagger: 0.1,
                 ease: "power3.out",
                 clearProps: "transform",
               },
-              0.34
+              0.32
             )
             .fromTo(
               heroBottomRef.current,
@@ -116,11 +149,11 @@ export default function Hero() {
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.6,
+                duration: 0.55,
                 ease: "power3.out",
                 clearProps: "transform",
               },
-              0.5
+              0.46
             );
         }, heroRootRef);
       }
@@ -138,53 +171,68 @@ export default function Hero() {
   }, [introDone]);
 
   useEffect(() => {
-    if (!introDone || !videoDelayElapsed || isPaused || lowBandwidth || scenes.length < 2) {
+    if (
+      !introDone ||
+      !videoDelayElapsed ||
+      !heroInView ||
+      !tabVisible ||
+      modalOpen ||
+      isPaused ||
+      lowBandwidth ||
+      scenes.length < 2
+    ) {
       return;
     }
     const interval = window.setInterval(() => {
       setActiveScene((prev) => (prev + 1) % scenes.length);
     }, SITE.hero.sceneSwitchIntervalMs);
     return () => window.clearInterval(interval);
-  }, [introDone, videoDelayElapsed, isPaused, lowBandwidth, scenes.length]);
+  }, [introDone, videoDelayElapsed, heroInView, tabVisible, modalOpen, isPaused, lowBandwidth, scenes.length]);
 
   useEffect(() => {
-    const syncPlayback = () => {
-      videoRefs.current.forEach((vid, index) => {
-        if (!vid) return;
-        if (!videoDelayElapsed || isPaused || lowBandwidth) {
-          vid.pause();
-        } else if (index === activeScene) {
-          if (vid.paused) {
-            const playPromise = vid.play();
-            if (playPromise && typeof playPromise.catch === "function") {
-              playPromise.catch(() => {});
-            }
-          }
-        } else {
-          vid.pause();
+    const canPlayActive =
+      videoDelayElapsed && heroInView && tabVisible && !modalOpen && !isPaused && !lowBandwidth;
+
+    videoRefs.current.forEach((vid, index) => {
+      if (!vid) return;
+      if (!canPlayActive || index !== activeScene) {
+        if (!vid.paused) vid.pause();
+      } else if (vid.paused) {
+        const playPromise = vid.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
         }
-      });
-    };
-
-    syncPlayback();
-
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        syncPlayback();
       }
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [activeScene, videoDelayElapsed, isPaused, lowBandwidth]);
+    });
+  }, [activeScene, videoDelayElapsed, heroInView, tabVisible, modalOpen, isPaused, lowBandwidth]);
+
+  const handleSmoothScroll = (e, href) => {
+    if (!href?.startsWith("#")) return;
+    const target = document.querySelector(href);
+    if (!target) return;
+
+    e.preventDefault();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.location.hash !== href) {
+      window.history.pushState(null, "", href);
+    }
+    if (window.__ascentLenis && !reduced) {
+      window.__ascentLenis.resize();
+      window.__ascentLenis.scrollTo(target, { duration: 1.0 });
+    } else {
+      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    }
+  };
 
   return (
     <section
       id="hero"
       ref={heroRootRef}
       aria-label="Hero showcase"
+      style={{ contain: "layout paint" }}
       className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#0a0a0a] pt-16"
     >
-      {/* Background Poster (same soft wave copy as intro end-state) + Delayed Video Fade */}
+      {/* Background Poster (carries ocean wave from intro) + Delayed Video Fade */}
       <div className="absolute inset-0 z-0">
         {scenes.map((scene, index) => {
           const isActive = index === activeScene;
@@ -205,7 +253,7 @@ export default function Hero() {
                 src={scene.poster}
                 alt=""
                 fetchPriority={index === 0 ? "high" : "auto"}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
               {!lowBandwidth && introDone && (
                 <video
@@ -221,6 +269,9 @@ export default function Hero() {
                   onPause={(e) => {
                     if (
                       videoDelayElapsed &&
+                      heroInView &&
+                      tabVisible &&
+                      !modalOpen &&
                       !isPaused &&
                       !lowBandwidth &&
                       index === activeScene &&
@@ -234,7 +285,7 @@ export default function Hero() {
                     transition: "opacity 2000ms cubic-bezier(0.22, 1, 0.36, 1)",
                     willChange: showVideo ? "auto" : "opacity",
                   }}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
                   src={scene.video}
                   poster={scene.poster}
                   muted
@@ -247,75 +298,91 @@ export default function Hero() {
           );
         })}
 
+        {/* Subtle Dark Contrast Overlay for Crisp Editorial Legibility */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-grey-980/60 via-grey-980/35 to-grey-950/90"
+          className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/75 via-[#0a0a0a]/45 to-[#0a0a0a]/92"
         />
         <div
           aria-hidden="true"
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 75% 70% at 50% 48%, transparent 30%, rgba(10,10,10,0.72) 100%)",
+              "radial-gradient(ellipse 68% 58% at 50% 48%, rgba(8,8,10,0.52) 0%, rgba(10,10,10,0.22) 52%, rgba(10,10,10,0.78) 100%)",
           }}
         />
         <div aria-hidden="true" className="film-grain absolute inset-0" />
       </div>
 
-      {/* Centered Editorial Lockup — staggered & masked after hand-off */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-6 text-center py-16">
-        <p className="hero-eyebrow-reveal hero-anim-initial mb-5 text-[10px] sm:text-xs font-light uppercase tracking-[0.34em] text-grey-200">
+      {/* Centered Editorial Lockup */}
+      <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center px-6 text-center py-12 sm:py-16">
+        <p className="hero-eyebrow-reveal hero-anim-initial mb-5 sm:mb-6 max-w-xs sm:max-w-none text-[10px] sm:text-[11px] font-light uppercase tracking-[0.22em] sm:tracking-[0.3em] text-grey-300/90 leading-relaxed">
           {SITE.hero.eyebrow}
         </p>
 
-        <h1 className="font-display font-normal tracking-[-0.02em] text-[clamp(2.35rem,7.8vw,7.4rem)] leading-[1.02] select-none">
-          {SITE.hero.titleLines.map((line, index) => (
-            <span key={line} className="block overflow-hidden py-[0.1em] -my-[0.04em]">
-              <span
-                className={`hero-mask-word hero-anim-initial block chrome-text ${
-                  index === 0 ? "whitespace-nowrap" : ""
-                }`}
-              >
+        <h1 className="font-display font-normal tracking-[-0.02em] text-[clamp(2.25rem,5.7vw,5.75rem)] leading-[0.98] text-grey-50 select-none max-w-full">
+          {SITE.hero.titleLines.map((line) => (
+            <span key={line} className="block overflow-hidden py-[0.06em] -my-[0.03em]">
+              <span className="hero-mask-word hero-anim-initial block sm:whitespace-nowrap">
                 {line}
               </span>
             </span>
           ))}
         </h1>
 
-        <p className="hero-fade-up hero-anim-initial mt-6 sm:mt-8 max-w-xl text-sm sm:text-base lg:text-lg font-light tracking-wide text-grey-100/90">
+        <p className="hero-fade-up hero-anim-initial mt-5 sm:mt-7 text-[13px] sm:text-[15px] lg:text-base font-light tracking-[0.14em] text-grey-200/90">
           {SITE.hero.subtitle}
         </p>
 
-        <div className="hero-fade-up hero-anim-initial mt-8 sm:mt-10">
-          <GlowButton
-            as="a"
+        <div className="hero-fade-up hero-anim-initial mt-8 sm:mt-10 flex w-full max-w-[300px] sm:max-w-none flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+          <a
             href={SITE.hero.primaryCta.href}
-            className="px-8 py-3.5 text-[11px] sm:text-xs font-medium uppercase tracking-[0.24em] text-grey-50"
+            onClick={(e) => handleSmoothScroll(e, SITE.hero.primaryCta.href)}
+            className="group inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-grey-50 bg-grey-50 px-7 py-3 text-[11px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[#0a0a0a] transition-[background-color,border-color] duration-300 motion-reduce:transition-none hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span>{SITE.hero.primaryCta.label}</span>
-          </GlowButton>
+            <span
+              aria-hidden="true"
+              className="inline-block transition-transform duration-300 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            >
+              ↗
+            </span>
+          </a>
+
+          <a
+            href={SITE.hero.secondaryCta.href}
+            onClick={(e) => handleSmoothScroll(e, SITE.hero.secondaryCta.href)}
+            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center rounded-full border border-white/30 bg-[#0a0a0a]/45 px-7 py-3 text-[11px] sm:text-xs font-normal uppercase tracking-[0.2em] text-grey-100 transition-[background-color,border-color,color] duration-300 motion-reduce:transition-none hover:border-white hover:bg-white/[0.1] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <span>{SITE.hero.secondaryCta.label}</span>
+          </a>
         </div>
       </div>
 
-      {/* Bottom Bar */}
+      {/* Bottom Metadata & Controls */}
       <div
         ref={heroBottomRef}
-        className="hero-anim-initial relative z-10 mt-auto flex w-full max-w-[1440px] items-end justify-between px-5 sm:px-10 lg:px-14 pb-7 sm:pb-9"
+        className="hero-anim-initial relative z-10 mt-auto flex w-full max-w-[1440px] flex-col sm:flex-row items-center sm:items-end justify-between gap-4 px-5 sm:px-10 lg:px-14 pb-6 sm:pb-9"
       >
-        <div className="hidden sm:flex items-center gap-2 text-[10px] font-light uppercase tracking-[0.24em] text-grey-300 w-36">
-          <span>KOCHI ✧ INDIA</span>
+        <div className="flex items-center text-[10px] font-light uppercase tracking-[0.22em] text-grey-300/90 sm:w-52 order-2 sm:order-1">
+          <span>{SITE.hero.locationLabel}</span>
         </div>
 
-        <div className="flex flex-col items-center gap-3 mx-auto">
+        <div className="flex flex-col items-center gap-2.5 sm:mx-auto order-1 sm:order-2">
           <a
             href="#work"
-            className="group flex flex-col items-center gap-2 text-grey-200 transition-colors hover:text-white"
+            onClick={(e) => handleSmoothScroll(e, "#work")}
+            className="group flex flex-col items-center gap-1.5 text-grey-200 transition-colors hover:text-white"
           >
-            <span className="text-[10px] sm:text-[11px] font-light uppercase tracking-[0.26em]">
+            <span className="text-[10px] sm:text-[11px] font-light uppercase tracking-[0.24em]">
               {SITE.hero.scrollPrompt}
             </span>
             <span
               aria-hidden="true"
+              style={{
+                animationPlayState:
+                  heroInView && tabVisible && !modalOpen ? "running" : "paused",
+              }}
               className="animate-arrow-bob inline-flex items-center justify-center text-sm text-grey-100"
             >
               ↓
@@ -333,7 +400,7 @@ export default function Hero() {
                     onClick={() => setActiveScene(idx)}
                     aria-label={`Show ${scene.label}`}
                     aria-pressed={active}
-                    className={`h-2.5 w-2.5 rounded-full border transition-all cursor-pointer ${
+                    className={`h-2.5 w-2.5 rounded-full border transition-colors cursor-pointer ${
                       active
                         ? "bg-grey-50 border-grey-50 scale-110"
                         : "bg-transparent border-grey-300/70 hover:border-white"
@@ -345,13 +412,13 @@ export default function Hero() {
           )}
         </div>
 
-        <div className="flex items-center justify-end sm:w-36">
+        <div className="flex items-center justify-end sm:w-52 order-3">
           <button
             type="button"
             onClick={() => setIsPaused((prev) => !prev)}
             aria-pressed={isPaused}
             aria-label={isPaused ? "Play background video" : "Pause background video"}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-grey-950/60 px-3.5 py-2 text-[10px] font-light uppercase tracking-[0.2em] text-grey-200 backdrop-blur-md transition-all hover:border-white/50 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#0a0a0a]/80 px-3.5 py-2 text-[10px] font-light uppercase tracking-[0.2em] text-grey-200 transition-colors hover:border-white/50 hover:text-white cursor-pointer"
           >
             {isPaused ? (
               <>

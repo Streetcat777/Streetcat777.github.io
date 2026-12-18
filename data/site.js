@@ -113,13 +113,17 @@ export const SITE = {
   },
 
   hero: {
-    /** Two-line display lockup: "Ascent Hour" on line 1, "Productions" underneath */
-    titleLines: ["Ascent Hour", "Productions"],
-    eyebrow: "KOCHI  ✧  KERALA  ✧  INDIA",
-    subtitle: "Every brand has a story worth bringing to life.",
+    eyebrow: "EVERY BRAND HAS A STORY WORTH BRINGING TO LIFE.",
+    titleLines: ["Beyond the Ordinary.", "Into the Extraordinary."],
+    subtitle: "Commercial. Corporate. Cinematic.",
+    locationLabel: "KOCHI — KERALA — INDIA",
     primaryCta: {
-      label: "View Our Work",
+      label: "Explore Our Work",
       href: "#work",
+    },
+    secondaryCta: {
+      label: "Start a Project",
+      href: "#contact",
     },
     scrollPrompt: "Featured Projects",
     /**
