@@ -49,10 +49,15 @@ export default function ContactSection() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
+    if (status === "success" || status === "error") {
+      setStatus("idle");
+      setStatusMsg("");
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === "submitting") return;
 
     // Silent honeypot reject for automated bots
     if (form.botcheck) {
@@ -64,24 +69,29 @@ export default function ContactSection() {
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      setStatus("idle");
+      setStatusMsg("");
       return;
     }
 
     const web3Key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim();
     const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim();
 
+    if (!web3Key && !formspreeId) {
+      setStatus("error");
+      setStatusMsg(
+        "Enquiry delivery is temporarily unavailable. Please reach us directly via email or WhatsApp."
+      );
+      return;
+    }
+
     setStatus("submitting");
     setStatusMsg("");
 
-    // Phase 1 fallback when neither provider key is pasted into .env.local yet
-    if (!web3Key && !formspreeId) {
-      window.setTimeout(() => {
-        setStatus("success");
-        setStatusMsg(SITE.contact.form.missingKeyMessage);
-        setForm(INITIAL_FORM);
-      }, 450);
-      return;
-    }
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedCompany = form.company.trim() || "Not specified";
+    const trimmedMessage = form.message.trim();
 
     try {
       if (web3Key) {
@@ -90,18 +100,23 @@ export default function ContactSection() {
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             access_key: web3Key,
-            subject: `New Enquiry (${form.projectType}) — ${form.name}`,
+            subject: "New Project Enquiry | Ascent Hour Productions",
             from_name: SITE.brand.fullName,
-            replyto: form.email.trim(),
-            name: form.name.trim(),
-            email: form.email.trim(),
-            company: form.company.trim() || "Not specified",
+            replyto: trimmedEmail,
+            name: trimmedName,
+            email: trimmedEmail,
+            company: trimmedCompany,
             project_type: form.projectType,
-            message: form.message.trim(),
-            botcheck: form.botcheck,
+            message: trimmedMessage,
+            botcheck: false,
           }),
         });
-        const data = await res.json();
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
         if (!res.ok || !data.success) {
           throw new Error(data.message || "Submission failed");
         }
@@ -113,13 +128,13 @@ export default function ContactSection() {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
-            _subject: `New Enquiry (${form.projectType}) — ${form.name}`,
-            _replyto: form.email.trim(),
-            name: form.name.trim(),
-            email: form.email.trim(),
-            company: form.company.trim() || "Not specified",
+            _subject: "New Project Enquiry | Ascent Hour Productions",
+            _replyto: trimmedEmail,
+            name: trimmedName,
+            email: trimmedEmail,
+            company: trimmedCompany,
             projectType: form.projectType,
-            message: form.message.trim(),
+            message: trimmedMessage,
           }),
         });
         if (!res.ok) {
@@ -260,7 +275,12 @@ export default function ContactSection() {
                 {SITE.contact.form.cardTitle}
               </h3>
 
-              <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                aria-busy={status === "submitting"}
+                className="mt-8 space-y-5"
+              >
                 {/* Anti-spam Honeypot */}
                 <input
                   type="text"
@@ -287,14 +307,20 @@ export default function ContactSection() {
                       name="name"
                       type="text"
                       required
+                      autoComplete="name"
                       value={form.name}
                       onChange={handleChange}
                       placeholder="YOUR NAME"
                       aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? "enquiry-name-error" : undefined}
                       className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
                     />
                     {errors.name && (
-                      <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
+                      <p
+                        id="enquiry-name-error"
+                        role="alert"
+                        className="mt-1.5 pl-4 text-xs font-medium text-grey-900"
+                      >
                         {errors.name}
                       </p>
                     )}
@@ -313,14 +339,20 @@ export default function ContactSection() {
                       name="email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={form.email}
                       onChange={handleChange}
                       placeholder="YOUR EMAIL"
                       aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? "enquiry-email-error" : undefined}
                       className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
                     />
                     {errors.email && (
-                      <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
+                      <p
+                        id="enquiry-email-error"
+                        role="alert"
+                        className="mt-1.5 pl-4 text-xs font-medium text-grey-900"
+                      >
                         {errors.email}
                       </p>
                     )}
@@ -340,6 +372,7 @@ export default function ContactSection() {
                       id="enquiry-company"
                       name="company"
                       type="text"
+                      autoComplete="organization"
                       value={form.company}
                       onChange={handleChange}
                       placeholder="BRAND / COMPANY"
@@ -396,10 +429,15 @@ export default function ContactSection() {
                     onChange={handleChange}
                     placeholder="TELL US ABOUT YOUR PROJECT, TIMELINE & VISION"
                     aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? "enquiry-message-error" : undefined}
                     className="w-full rounded-3xl border border-grey-400 bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y"
                   />
                   {errors.message && (
-                    <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-grey-900">
+                    <p
+                      id="enquiry-message-error"
+                      role="alert"
+                      className="mt-1.5 pl-4 text-xs font-medium text-grey-900"
+                    >
                       {errors.message}
                     </p>
                   )}
@@ -426,7 +464,7 @@ export default function ContactSection() {
                 {/* Live Region Feedback */}
                 {statusMsg && (
                   <div
-                    role="status"
+                    role={status === "error" ? "alert" : "status"}
                     aria-live="polite"
                     className={`rounded-2xl border px-4 py-3 text-xs leading-relaxed ${
                       status === "error"

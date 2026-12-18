@@ -42,7 +42,13 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://ascenthour.in
           NEXT_PUBLIC_WEB3FORMS_KEY: ${{ secrets.NEXT_PUBLIC_WEB3FORMS_KEY || vars.NEXT_PUBLIC_WEB3FORMS_KEY || '' }}
           NEXT_PUBLIC_FORMSPREE_ID: ${{ secrets.NEXT_PUBLIC_FORMSPREE_ID || vars.NEXT_PUBLIC_FORMSPREE_ID || '' }}
-        run: npm run build
+        run: |
+          if [ -z "$NEXT_PUBLIC_WEB3FORMS_KEY" ]; then
+            echo "::error::NEXT_PUBLIC_WEB3FORMS_KEY is missing in GitHub Secrets/Variables."
+            exit 1
+          fi
+          echo "Verified NEXT_PUBLIC_WEB3FORMS_KEY is configured for production build."
+          npm run build
 
       - name: Ensure .nojekyll and required domain files exist
         run: |
