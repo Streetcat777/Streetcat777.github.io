@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 import { SITE } from "@/data/site";
 import PrivacyModal from "@/components/PrivacyModal";
 import TermsModal from "@/components/TermsModal";
-import BrandLogo from "@/components/BrandLogo";
 
 /**
- * Minimalist Editorial Agency Footer:
- * 1. Closing Call to Action above navigation with smooth jump to #contact
- * 2. Three clean, well-spaced columns: Explore | Connect | Information
- * 3. Architectural full-width ASCENT HOUR / PRODUCTIONS brand wordmark
- * 4. Bottom Information Bar with auto-updating year, location, and Back to Top
+ * Compact Editorial Footer aligned with minimalist creative studio proportions:
+ * - Deep charcoal (#141414) background with thin dividers
+ * - Compact closing CTA with minimal "Start a Project ↗" text link
+ * - Three balanced columns (Explore, Connect, Information) with verified links only
+ * - Centered compact ASCENT HOUR / PRODUCTIONS wordmark
+ * - Bottom bar with copyright left and "Kochi, India" right
  */
 export default function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -79,55 +79,36 @@ export default function Footer() {
     }
   };
 
-  const handleBackToTop = () => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const heroEl = document.getElementById("hero");
-
-    if (window.location.hash) {
-      window.history.pushState(null, "", window.location.pathname);
-    }
-
-    if (window.__ascentLenis && !reduced) {
-      window.__ascentLenis.resize();
-      window.__ascentLenis.scrollTo(heroEl || 0, { duration: 1.0 });
-    } else {
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    }
-  };
-
   return (
     <>
       <footer
         id="footer"
-        className="border-t border-white/10 bg-[#060607] text-grey-100"
+        className="border-t border-white/[0.08] bg-[#141414] text-grey-100"
       >
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-          {/* 1. Closing Call to Action */}
-          <div className="pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-16">
-            <div className="flex items-center gap-3.5">
-              <div className="w-5 sm:w-6 shrink-0 opacity-85" aria-hidden="true">
-                <BrandLogo variant="mark" className="w-full" />
-              </div>
-              <p className="text-[10px] sm:text-[11px] font-light uppercase tracking-[0.28em] text-grey-400">
-                {SITE.footer.cta.eyebrow}
-              </p>
-            </div>
+          {/* 1. Compact Closing Call to Action */}
+          <div className="pt-10 pb-8 sm:pt-12 sm:pb-9">
+            <p className="text-[11px] font-normal uppercase tracking-[0.14em] text-[#9A9A9A]">
+              {SITE.footer.cta.eyebrow}
+            </p>
 
-            <h2 className="mt-5 max-w-4xl font-display font-normal text-[clamp(2.25rem,5.4vw,4.75rem)] leading-[1.02] tracking-[-0.02em] text-grey-50 sm:mt-6">
-              {SITE.footer.cta.headline}
+            <h2 className="mt-3.5 font-sans font-semibold text-[24px] sm:text-[28px] lg:text-[32px] leading-[1.18] tracking-[-0.02em] text-white">
+              Let’s Create
+              <br />
+              Something Remarkable.
             </h2>
 
-            <div className="mt-8 sm:mt-10">
+            <div className="mt-4 sm:mt-5">
               <Link
                 href={SITE.footer.cta.href}
                 prefetch={false}
                 onClick={(e) => handleAnchorClick(e, SITE.footer.cta.href)}
-                className="group inline-flex min-h-[46px] items-center gap-3 rounded-full border border-white/25 px-7 py-3 text-xs font-normal uppercase tracking-[0.22em] text-grey-50 transition-colors duration-300 motion-reduce:transition-none hover:border-white hover:bg-white hover:text-[#060607] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="group inline-flex min-h-[36px] sm:min-h-0 items-center gap-1.5 text-[13px] sm:text-[13.5px] font-normal text-[#E5E5E5] transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
               >
                 <span>{SITE.footer.cta.buttonLabel}</span>
                 <span
                   aria-hidden="true"
-                  className="inline-block transition-transform duration-300 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="inline-block text-xs transition-transform duration-200 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 >
                   ↗
                 </span>
@@ -135,26 +116,24 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* 2. Footer Navigation — Three Well-Spaced Columns */}
-          <div className="border-t border-white/10 py-11 sm:py-12 lg:py-14">
-            <div className="grid grid-cols-1 gap-9 sm:grid-cols-3 sm:gap-8 lg:gap-16">
+          {/* 2. Footer Navigation — Three Balanced Columns */}
+          <div className="border-t border-white/[0.1] py-7 sm:py-8">
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-3 sm:gap-8">
               {/* Column 1: Explore */}
               <nav aria-label="Explore links">
-                <p className="mb-4 sm:mb-5 text-[10px] sm:text-[11px] font-light uppercase tracking-[0.26em] text-grey-500">
+                <p className="mb-3 text-[13.5px] sm:text-[14px] font-semibold text-white">
                   Explore
                 </p>
-                <ul className="flex flex-col gap-2.5 sm:gap-3">
+                <ul className="flex flex-col gap-1.5">
                   {exploreLinks.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         prefetch={false}
                         onClick={(e) => handleAnchorClick(e, item.href)}
-                        className="group relative inline-flex min-h-[36px] sm:min-h-0 items-center text-sm sm:text-[15px] font-light text-grey-300 transition-colors duration-200 hover:text-white"
+                        className="inline-flex min-h-[32px] sm:min-h-0 items-center text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white"
                       >
-                        <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-white/60 after:transition-all after:duration-300 motion-reduce:after:transition-none group-hover:after:w-full">
-                          {item.label}
-                        </span>
+                        {item.label}
                       </Link>
                     </li>
                   ))}
@@ -163,10 +142,10 @@ export default function Footer() {
 
               {/* Column 2: Connect */}
               <nav aria-label="Connect links">
-                <p className="mb-4 sm:mb-5 text-[10px] sm:text-[11px] font-light uppercase tracking-[0.26em] text-grey-500">
+                <p className="mb-3 text-[13.5px] sm:text-[14px] font-semibold text-white">
                   Connect
                 </p>
-                <ul className="flex flex-col gap-2.5 sm:gap-3">
+                <ul className="flex flex-col gap-1.5">
                   {connectLinks.map((item) => (
                     <li key={item.label}>
                       <a
@@ -174,19 +153,9 @@ export default function Footer() {
                         target={item.external ? "_blank" : undefined}
                         rel={item.external ? "noopener noreferrer" : undefined}
                         aria-label={item.ariaLabel}
-                        className="group relative inline-flex min-h-[36px] sm:min-h-0 items-center gap-1.5 text-sm sm:text-[15px] font-light text-grey-300 transition-colors duration-200 hover:text-white"
+                        className="inline-flex min-h-[32px] sm:min-h-0 items-center text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white"
                       >
-                        <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-white/60 after:transition-all after:duration-300 motion-reduce:after:transition-none group-hover:after:w-full">
-                          {item.label}
-                        </span>
-                        {item.external && (
-                          <span
-                            aria-hidden="true"
-                            className="text-xs text-grey-600 transition-all duration-200 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-grey-200"
-                          >
-                            ↗
-                          </span>
-                        )}
+                        {item.label}
                       </a>
                     </li>
                   ))}
@@ -195,27 +164,19 @@ export default function Footer() {
 
               {/* Column 3: Information */}
               <div role="region" aria-label="Information and legal links">
-                <p className="mb-4 sm:mb-5 text-[10px] sm:text-[11px] font-light uppercase tracking-[0.26em] text-grey-500">
+                <p className="mb-3 text-[13.5px] sm:text-[14px] font-semibold text-white">
                   Information
                 </p>
-                <ul className="flex flex-col gap-2.5 sm:gap-3">
+                <ul className="flex flex-col gap-1.5">
                   {SITE.footer.companyProfileHref && (
                     <li>
                       <a
                         href={SITE.footer.companyProfileHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex min-h-[36px] sm:min-h-0 items-center gap-1.5 text-sm sm:text-[15px] font-light text-grey-300 transition-colors duration-200 hover:text-white"
+                        className="inline-flex min-h-[32px] sm:min-h-0 items-center text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white"
                       >
-                        <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-white/60 after:transition-all after:duration-300 motion-reduce:after:transition-none group-hover:after:w-full">
-                          Company Profile
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="text-xs text-grey-600 transition-colors group-hover:text-grey-200"
-                        >
-                          ↗
-                        </span>
+                        Company Profile
                       </a>
                     </li>
                   )}
@@ -224,11 +185,9 @@ export default function Footer() {
                     <button
                       type="button"
                       onClick={() => setPrivacyOpen(true)}
-                      className="group inline-flex min-h-[36px] sm:min-h-0 items-center text-left text-sm sm:text-[15px] font-light text-grey-300 transition-colors duration-200 hover:text-white cursor-pointer"
+                      className="inline-flex min-h-[32px] sm:min-h-0 items-center text-left text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white cursor-pointer"
                     >
-                      <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-white/60 after:transition-all after:duration-300 motion-reduce:after:transition-none group-hover:after:w-full">
-                        Privacy Policy
-                      </span>
+                      Privacy Policy
                     </button>
                   </li>
 
@@ -236,18 +195,16 @@ export default function Footer() {
                     <button
                       type="button"
                       onClick={() => setTermsOpen(true)}
-                      className="group inline-flex min-h-[36px] sm:min-h-0 items-center text-left text-sm sm:text-[15px] font-light text-grey-300 transition-colors duration-200 hover:text-white cursor-pointer"
+                      className="inline-flex min-h-[32px] sm:min-h-0 items-center text-left text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white cursor-pointer"
                     >
-                      <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-white/60 after:transition-all after:duration-300 motion-reduce:after:transition-none group-hover:after:w-full">
-                        Terms &amp; Conditions
-                      </span>
+                      Terms &amp; Conditions
                     </button>
                     <Link
                       href="/terms/"
                       prefetch={false}
                       aria-label="Open full Terms and Conditions page"
                       title="Open full Terms & Conditions page"
-                      className="inline-flex h-7 w-6 sm:h-5 sm:w-4 items-center justify-center text-xs text-grey-600 transition-colors hover:text-grey-100"
+                      className="inline-flex h-7 w-6 sm:h-5 sm:w-4 items-center justify-center text-xs text-[#737373] transition-colors hover:text-white"
                     >
                       ↗
                     </Link>
@@ -257,40 +214,25 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* 3. Architectural Full-Width Brand Wordmark */}
-          <div className="border-t border-white/[0.08] py-10 sm:py-12 lg:py-14 [container-type:inline-size]">
+          {/* 3. Centered Compact Brand Lockup */}
+          <div className="border-t border-white/[0.1] pt-9 pb-7 sm:pt-11 sm:pb-8">
             <div className="flex flex-col items-center text-center select-none">
-              <p className="w-full overflow-hidden whitespace-nowrap font-sans text-[clamp(2.25rem,13.4cqw,12.25rem)] font-semibold uppercase leading-[0.88] tracking-[-0.04em] text-grey-100/90">
+              <p className="font-sans text-[22px] sm:text-[26px] font-medium uppercase leading-tight tracking-[0.04em] text-white">
                 ASCENT HOUR
               </p>
-              <p className="mt-2.5 sm:mt-3.5 pl-[0.55em] sm:pl-[0.85em] font-sans text-[10px] sm:text-xs font-light uppercase tracking-[0.55em] sm:tracking-[0.85em] text-grey-500">
+              <p className="mt-1.5 pl-[0.38em] font-sans text-[10px] sm:text-[11px] font-normal uppercase tracking-[0.38em] text-[#9A9A9A]">
                 PRODUCTIONS
               </p>
             </div>
           </div>
 
-          {/* 4. Bottom Information Bar */}
-          <div className="border-t border-white/10 py-6 sm:py-7 flex flex-col items-start justify-between gap-4 text-[11px] sm:text-xs font-light tracking-[0.04em] text-grey-400 sm:flex-row sm:items-center">
+          {/* 4. Bottom Copyright & Location Bar */}
+          <div className="pb-6 sm:pb-7 flex flex-col items-start justify-between gap-2 text-[12px] font-normal text-[#A3A3A3] sm:flex-row sm:items-center">
             <p>
               © <span suppressHydrationWarning>{currentYear}</span>{" "}
               {SITE.brand.fullName}
             </p>
-
-            <p className="text-grey-500">{SITE.brand.location}</p>
-
-            <button
-              type="button"
-              onClick={handleBackToTop}
-              className="group inline-flex min-h-[40px] sm:min-h-0 items-center gap-2 text-[11px] font-light uppercase tracking-[0.22em] text-grey-300 transition-colors duration-200 hover:text-white cursor-pointer"
-            >
-              <span>Back to Top</span>
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-300 motion-reduce:transition-none group-hover:-translate-y-0.5"
-              >
-                ↑
-              </span>
-            </button>
+            <p>Kochi, India</p>
           </div>
         </div>
       </footer>
