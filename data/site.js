@@ -91,6 +91,27 @@ export const SITE = {
     { label: "Contact", href: "/#contact", index: "05" },
   ],
 
+  /**
+   * Minimalist Editorial Footer Configuration
+   * Leave optional unpublished/unverified links empty so no broken or dummy links render.
+   */
+  footer: {
+    cta: {
+      eyebrow: "YOUR VISION. OUR CRAFT.",
+      headline: "Let’s Create Something Remarkable.",
+      buttonLabel: "Start a Project",
+      href: "/#contact",
+    },
+    exploreLinks: [
+      { label: "Our Work", href: "/#work" },
+      { label: "Services", href: "/#services" },
+      { label: "The Studio", href: "/#about" },
+    ],
+    journalHref: "",
+    linkedinHref: "",
+    companyProfileHref: "",
+  },
+
   hero: {
     /** Two-line display lockup: "Ascent Hour" on line 1, "Productions" underneath */
     titleLines: ["Ascent Hour", "Productions"],
