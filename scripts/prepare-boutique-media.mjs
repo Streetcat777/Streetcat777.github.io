@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 const VIDEO_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v"]);
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const VIEWER_PAGE_WIDTH = 1600;
+const VIEWER_WEBP_QUALITY = 92;
 const BG_PAGE_WIDTH = 360;
 const THUMB_COVER_WIDTH = 1000;
 const ROOT = process.cwd();
@@ -90,18 +91,23 @@ function seedFromLegacyFolder() {
     }
   }
 
-  // Sync first PDF from Website theme/Portfolio folder/Boutique Works if missing or updated
-  const legacyPdf = fs
-    .readdirSync(legacySourceDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".pdf"))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b))[0];
+  // Seed PDF from legacySourceDir only when public/boutique has none yet so manual PDF replacements stick
+  const hasAnyPdf = existingEntries.some(
+    (entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".pdf")
+  );
+  if (!hasAnyPdf) {
+    const legacyPdf = fs
+      .readdirSync(legacySourceDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".pdf"))
+      .map((entry) => entry.name)
+      .sort((a, b) => a.localeCompare(b))[0];
 
-  if (legacyPdf) {
-    copyIfNewerOrDifferent(
-      path.join(legacySourceDir, legacyPdf),
-      path.join(publicBoutiqueDir, legacyPdf)
-    );
+    if (legacyPdf) {
+      copyIfNewerOrDifferent(
+        path.join(legacySourceDir, legacyPdf),
+        path.join(publicBoutiqueDir, legacyPdf)
+      );
+    }
   }
 
   // Sync Thumbnail folder from Website theme/Portfolio folder/Boutique Works/Thumbnail if present
@@ -258,6 +264,7 @@ function pdfManifestMatches(pdfInfo) {
       raw.size !== stat.size ||
       (!hashMatch && !( !raw.sha256 && mtimeMatch )) ||
       raw.viewerWidth !== VIEWER_PAGE_WIDTH ||
+      raw.viewerQuality !== VIEWER_WEBP_QUALITY ||
       raw.bgWidth !== BG_PAGE_WIDTH ||
       !Array.isArray(raw.pages) ||
       raw.pages.length === 0 ||
@@ -281,7 +288,7 @@ function pdfManifestMatches(pdfInfo) {
   }
 }
 
-function extractPdfCollections(pdfAbsPath) {
+function extractPdfStructure(pdfAbsPath) {
   const pyCmd = process.platform === "win32" ? "python" : "python3";
   const pyScript = `
 import base64, json, re, sys, zlib
@@ -304,18 +311,20 @@ def get_catalog_pages_ref():
     return None
 
 ordered_page_nums = []
-def collect_pages(obj_num, visited):
+def collect_pages(obj_num, visited, inherited_box=None):
     if obj_num in visited or obj_num not in objs:
         return
     visited.add(obj_num)
     body = objs[obj_num]
+    mb_match = re.search(rb"/MediaBox\\s*\\[([^\\]]+)\\]", body)
+    box = [float(x) for x in mb_match.group(1).split()[:4]] if mb_match else inherited_box
     if b"/Type /Pages" in body or b"/Type/Pages" in body:
         kids_match = re.search(rb"/Kids\\s*\\[(.*?)\\]", body, re.S)
         if kids_match:
             for km in re.finditer(rb"(\\d+)\\s+\\d+\\s+R", kids_match.group(1)):
-                collect_pages(int(km.group(1)), visited)
+                collect_pages(int(km.group(1)), visited, box)
     elif b"/Type /Page" in body or b"/Type/Page" in body:
-        ordered_page_nums.append(obj_num)
+        ordered_page_nums.append((obj_num, box or [0.0, 0.0, 840.0, 600.0]))
 
 root_pages = get_catalog_pages_ref()
 if root_pages is not None:
@@ -343,16 +352,13 @@ def decode_stream(body):
             pass
     return dec.decode("latin1", "ignore")
 
-targets = [
-    ("aesthetic", "Aesthetic", re.compile(r"COLLECTION\\s*0?1[^A-Z0-9]*AESTHETIC", re.I)),
-    ("retro", "Retro", re.compile(r"COLLECTION\\s*0?2[^A-Z0-9]*RETRO", re.I)),
-    ("traditional", "Traditional", re.compile(r"COLLECTION\\s*0?3[^A-Z0-9]*TRADITIONAL", re.I)),
-]
-found = {}
+col_pat = re.compile(r"^COLLECTION\\s*0?(\\d+)\\s*(?:[\\xb7\\u00b7|/\\-:]\\s*)+([A-Za-z][A-Za-z0-9 &/-]{1,28})$", re.I)
+collections = []
+seen_cids = set()
+page_links = {}
 
-for page_idx, p_obj in enumerate(ordered_page_nums, start=1):
+for page_idx, (p_obj, box) in enumerate(ordered_page_nums, start=1):
     body = objs.get(p_obj, b"")
-    text_parts = []
     cm_arr = re.search(rb"/Contents\\s*\\[(.*?)\\]", body, re.S)
     if cm_arr:
         refs = [int(x) for x in re.findall(rb"(\\d+)\\s+\\d+\\s+R", cm_arr.group(1))]
@@ -362,25 +368,63 @@ for page_idx, p_obj in enumerate(ordered_page_nums, start=1):
     for ref in refs:
         stream_txt = decode_stream(objs.get(ref, b""))
         for lit in re.findall(r"\\(([^()]{1,200})\\)", stream_txt):
-            clean = re.sub(r"\\\\[0-7]{3}", " ", lit)
-            clean = re.sub(r"[^A-Za-z0-9]+", " ", clean)
-            text_parts.append(clean)
-    page_text = " ".join(text_parts)
-    for cid, label, pat in targets:
-        if cid not in found and pat.search(page_text):
-            found[cid] = {"id": cid, "label": label, "startPage": page_idx}
+            clean = re.sub(r"\\\\[0-7]{3}", " ", lit).strip()
+            cm = col_pat.match(clean)
+            if cm:
+                raw_label = re.sub(r"\\s+", " ", cm.group(2)).strip()
+                cid = re.sub(r"[^a-z0-9]+", "-", raw_label.lower()).strip("-")
+                if cid and cid not in seen_cids:
+                    seen_cids.add(cid)
+                    collections.append({
+                        "id": cid,
+                        "label": raw_label.title(),
+                        "startPage": page_idx,
+                    })
 
-ordered_found = [found[c[0]] for c in targets if c[0] in found]
-print(json.dumps(ordered_found))
+    # Extract clickable /Link /URI annotations cleanly with normalized page % coords
+    ann_match = re.search(rb"/Annots\\s*\\[(.*?)\\]", body, re.S)
+    if ann_match and len(box) >= 4:
+        mx0, my0, mx1, my1 = box[:4]
+        mw = max(1.0, mx1 - mx0)
+        mh = max(1.0, my1 - my0)
+        links = []
+        for am in re.finditer(rb"(\\d+)\\s+\\d+\\s+R", ann_match.group(1)):
+            ab = objs.get(int(am.group(1)), b"")
+            if b"/Link" not in ab:
+                continue
+            um = re.search(rb"/URI\\s*\\(([^)]+)\\)", ab)
+            rm = re.search(rb"/Rect\\s*\\[([^\\]]+)\\]", ab)
+            if not um or not rm:
+                continue
+            coords = [float(x) for x in rm.group(1).split()[:4]]
+            if len(coords) < 4:
+                continue
+            rx0, ry0, rx1, ry1 = min(coords[0], coords[2]), min(coords[1], coords[3]), max(coords[0], coords[2]), max(coords[1], coords[3])
+            uri = um.group(1).decode("latin1", "ignore").strip()
+            if uri:
+                links.append({
+                    "uri": uri,
+                    "leftPct": round(max(0.0, min(100.0, (rx0 - mx0) / mw * 100.0)), 3),
+                    "topPct": round(max(0.0, min(100.0, (my1 - ry1) / mh * 100.0)), 3),
+                    "widthPct": round(max(0.5, min(100.0, (rx1 - rx0) / mw * 100.0)), 3),
+                    "heightPct": round(max(0.5, min(100.0, (ry1 - ry0) / mh * 100.0)), 3),
+                })
+        if links:
+            page_links[str(page_idx)] = links
+
+print(json.dumps({"collections": collections, "pageLinks": page_links}))
 `;
   const res = spawnSync(pyCmd, ["-c", pyScript, pdfAbsPath], { encoding: "utf8" });
   if (res.status === 0 && res.stdout.trim()) {
     try {
       const parsed = JSON.parse(res.stdout.trim());
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      return {
+        collections: Array.isArray(parsed.collections) ? parsed.collections : [],
+        pageLinks: parsed.pageLinks && typeof parsed.pageLinks === "object" ? parsed.pageLinks : {},
+      };
     } catch {}
   }
-  return [];
+  return { collections: [], pageLinks: {} };
 }
 
 function renderPdfWithWindowsWinRt(pdfAbsPath, outTempDir) {
@@ -480,7 +524,7 @@ for idx, fname in enumerate(files, start=1):
     with Image.open(src) as im:
         im = im.convert("RGB")
         vw, vh = im.size
-        im.save(v_dst, "WEBP", quality=84, method=5)
+        im.save(v_dst, "WEBP", quality=${VIEWER_WEBP_QUALITY}, method=5)
         bh = max(1, round(vh * (bg_w / vw)))
         bg_im = im.resize((bg_w, bh), Image.Resampling.LANCZOS)
         bg_im.save(b_dst, "WEBP", quality=68, method=5)
@@ -577,7 +621,11 @@ function buildBoutiqueMedia() {
       throw new Error("Zero pages produced from PDF.");
     }
 
-    const collections = extractPdfCollections(pdfInfo.absPath);
+    const { collections, pageLinks } = extractPdfStructure(pdfInfo.absPath);
+    const enrichedPages = pages.map((p) => ({
+      ...p,
+      links: pageLinks[String(p.page)] || [],
+    }));
     const stat = fs.statSync(pdfInfo.absPath);
     const sha256 = computeFileSha256(pdfInfo.absPath);
     const manifest = {
@@ -587,13 +635,14 @@ function buildBoutiqueMedia() {
       mtimeMs: stat.mtimeMs,
       sha256,
       viewerWidth: VIEWER_PAGE_WIDTH,
+      viewerQuality: VIEWER_WEBP_QUALITY,
       bgWidth: BG_PAGE_WIDTH,
-      pageCount: pages.length,
-      cover: pages[0].src,
-      coverWidth: pages[0].width,
-      coverHeight: pages[0].height,
+      pageCount: enrichedPages.length,
+      cover: enrichedPages[0].src,
+      coverWidth: enrichedPages[0].width,
+      coverHeight: enrichedPages[0].height,
       collections,
-      pages,
+      pages: enrichedPages,
       bgPages,
     };
 

@@ -7,8 +7,8 @@ import { BOUTIQUE_DATA } from "@/data/boutique";
 /**
  * Full-page vertical PDF scroll viewer rendered at /boutique/portfolio:
  * - Zero iframe / embed elements; displays high-resolution WebP page images.
- * - Sticky top bar: "Boutique Portfolio", live scroll counter ("3 / 14"),
- *   auto-detected Collection tabs ("Aesthetic", "Retro", "Traditional"),
+ * - Sticky top bar: "Boutique Portfolio", live scroll counter ("3 / 10"),
+ *   auto-detected Collection tabs,
  *   Download PDF button, and "Back to site" link to /#boutique.
  * - First 3 pages load immediately; subsequent pages lazy-load near viewport.
  * - Click any page to toggle fit-width <-> 100% zoom; ArrowUp/Down & PageUp/Down scroll.
@@ -264,7 +264,7 @@ export default function BoutiquePortfolioViewer({ pdf }) {
 
             <a
               href={pdf.downloadUrl}
-              download={pdf.filename}
+              download={pdf.downloadFilename || pdf.filename}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/[0.08] px-3.5 sm:px-4 py-1.5 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-grey-100 transition-colors hover:border-white hover:bg-white/[0.16] hover:text-white"
             >
               <span>{BOUTIQUE_DATA.imagesCard.downloadLabel}</span>
@@ -341,6 +341,29 @@ export default function BoutiquePortfolioViewer({ pdf }) {
                     {isZoomed100 ? "Fit Page" : `Page ${page.page} · 100%`}
                   </span>
                 </button>
+
+                {Array.isArray(page.links) &&
+                  page.links.map((link) => {
+                    const isExternal = /^https?:\/\//i.test(link.uri);
+                    return (
+                      <a
+                        key={`${page.page}-${link.uri}-${link.leftPct}-${link.topPct}`}
+                        href={link.uri}
+                        target={isExternal ? "_blank" : undefined}
+                        rel={isExternal ? "noopener noreferrer" : undefined}
+                        onClick={(e) => e.stopPropagation()}
+                        aria-label={`Open ${link.uri}`}
+                        title={link.uri}
+                        style={{
+                          left: `${link.leftPct}%`,
+                          top: `${link.topPct}%`,
+                          width: `${link.widthPct}%`,
+                          height: `${link.heightPct}%`,
+                        }}
+                        className="absolute z-20 rounded-sm transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                      />
+                    );
+                  })}
               </div>
             );
           })}

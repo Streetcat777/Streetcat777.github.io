@@ -36,6 +36,7 @@ export const BOUTIQUE_DATA = {
     comingSoonText: "Portfolio coming soon",
     modalTitle: "Boutique Portfolio",
     downloadLabel: "Download PDF",
+    downloadFilename: "Ascent-Hour-Boutique-Portfolio.pdf",
     backToSiteLabel: "Back to site",
   },
   featuredFilm: {

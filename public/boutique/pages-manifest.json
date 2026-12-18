@@ -1,29 +1,26 @@
 {
   "sourceFilename": "boutique-portfolio.pdf",
   "pdfPath": "/boutique/boutique-portfolio.pdf",
-  "size": 9959829,
-  "mtimeMs": 1797094716583.0781,
+  "size": 5537518,
+  "mtimeMs": 1797627853731.5806,
+  "sha256": "079368da703120c1f568baebe2320d1001ecda97a3ec13c8e23d1cc4bcd48120",
   "viewerWidth": 1600,
+  "viewerQuality": 92,
   "bgWidth": 360,
-  "pageCount": 14,
+  "pageCount": 10,
   "cover": "/boutique/pages/page-01.webp",
   "coverWidth": 1600,
-  "coverHeight": 1131,
+  "coverHeight": 1143,
   "collections": [
-    {
-      "id": "aesthetic",
-      "label": "Aesthetic",
-      "startPage": 2
-    },
     {
       "id": "retro",
       "label": "Retro",
-      "startPage": 5
+      "startPage": 2
     },
     {
       "id": "traditional",
       "label": "Traditional",
-      "startPage": 9
+      "startPage": 5
     }
   ],
   "pages": [
@@ -31,85 +28,100 @@
       "page": 1,
       "src": "/boutique/pages/page-01.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 2,
       "src": "/boutique/pages/page-02.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 3,
       "src": "/boutique/pages/page-03.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 4,
       "src": "/boutique/pages/page-04.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 5,
       "src": "/boutique/pages/page-05.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 6,
       "src": "/boutique/pages/page-06.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 7,
       "src": "/boutique/pages/page-07.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 8,
       "src": "/boutique/pages/page-08.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 9,
       "src": "/boutique/pages/page-09.webp",
       "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": []
     },
     {
       "page": 10,
       "src": "/boutique/pages/page-10.webp",
       "width": 1600,
-      "height": 1131
-    },
-    {
-      "page": 11,
-      "src": "/boutique/pages/page-11.webp",
-      "width": 1600,
-      "height": 1131
-    },
-    {
-      "page": 12,
-      "src": "/boutique/pages/page-12.webp",
-      "width": 1600,
-      "height": 1131
-    },
-    {
-      "page": 13,
-      "src": "/boutique/pages/page-13.webp",
-      "width": 1600,
-      "height": 1131
-    },
-    {
-      "page": 14,
-      "src": "/boutique/pages/page-14.webp",
-      "width": 1600,
-      "height": 1131
+      "height": 1143,
+      "links": [
+        {
+          "uri": "mailto:ascenthourmedia@gmail.com",
+          "leftPct": 11.19,
+          "topPct": 76.167,
+          "widthPct": 22.146,
+          "heightPct": 3.667
+        },
+        {
+          "uri": "https://wa.me/917558843239",
+          "leftPct": 43.69,
+          "topPct": 76.167,
+          "widthPct": 13.072,
+          "heightPct": 3.667
+        },
+        {
+          "uri": "https://www.instagram.com/ascenthour/",
+          "leftPct": 63.214,
+          "topPct": 76.167,
+          "widthPct": 10.415,
+          "heightPct": 3.667
+        },
+        {
+          "uri": "https://ascenthour.in/",
+          "leftPct": 78.69,
+          "topPct": 76.167,
+          "widthPct": 10.426,
+          "heightPct": 3.667
+        }
+      ]
     }
   ],
   "bgPages": [
@@ -117,86 +129,61 @@
       "page": 1,
       "src": "/boutique/bg-pages/bg-01.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 2,
       "src": "/boutique/bg-pages/bg-02.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 3,
       "src": "/boutique/bg-pages/bg-03.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 4,
       "src": "/boutique/bg-pages/bg-04.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 5,
       "src": "/boutique/bg-pages/bg-05.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 6,
       "src": "/boutique/bg-pages/bg-06.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 7,
       "src": "/boutique/bg-pages/bg-07.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 8,
       "src": "/boutique/bg-pages/bg-08.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 9,
       "src": "/boutique/bg-pages/bg-09.webp",
       "width": 360,
-      "height": 254
+      "height": 257
     },
     {
       "page": 10,
       "src": "/boutique/bg-pages/bg-10.webp",
       "width": 360,
-      "height": 254
-    },
-    {
-      "page": 11,
-      "src": "/boutique/bg-pages/bg-11.webp",
-      "width": 360,
-      "height": 254
-    },
-    {
-      "page": 12,
-      "src": "/boutique/bg-pages/bg-12.webp",
-      "width": 360,
-      "height": 254
-    },
-    {
-      "page": 13,
-      "src": "/boutique/bg-pages/bg-13.webp",
-      "width": 360,
-      "height": 254
-    },
-    {
-      "page": 14,
-      "src": "/boutique/bg-pages/bg-14.webp",
-      "width": 360,
-      "height": 254
+      "height": 257
     }
-  ],
-  "sha256": "88e6a8c2e6c86b8f38954a868fc966452ae87586e2f3ad1a508e07dba947b77f"
+  ]
 }
