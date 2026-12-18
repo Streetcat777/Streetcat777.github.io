@@ -320,10 +320,10 @@ export default function Hero() {
           {SITE.hero.eyebrow}
         </p>
 
-        <h1 className="font-display font-normal tracking-[-0.02em] text-[clamp(2.25rem,5.7vw,5.75rem)] leading-[0.98] text-grey-50 select-none max-w-full">
+        <h1 className="font-display font-normal tracking-[-0.02em] text-[clamp(2.55rem,7.4vw,7.25rem)] leading-[1.0] text-grey-50 select-none max-w-full">
           {SITE.hero.titleLines.map((line) => (
-            <span key={line} className="block overflow-hidden py-[0.06em] -my-[0.03em]">
-              <span className="hero-mask-word hero-anim-initial block sm:whitespace-nowrap">
+            <span key={line} className="block overflow-hidden py-[0.07em] -my-[0.04em]">
+              <span className="hero-mask-word hero-anim-initial block whitespace-nowrap">
                 {line}
               </span>
             </span>
