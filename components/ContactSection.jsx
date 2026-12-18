@@ -100,7 +100,7 @@ function FieldError({ id, message }) {
 
 /**
  * Contact / Enquiry Section:
- * - Left: Email, Phone/WhatsApp with Click-to-Chat button, Instagram, Kochi location
+ * - Left: Phone/WhatsApp with Click-to-Chat button, Instagram, Kochi location
  * - Right: Mockup-styled pale-grey glass card (#ECEFF0) with pill inputs,
  *   live validation, checkbox honeypot field, and Web3Forms / Formspree integration
  */
@@ -271,7 +271,7 @@ export default function ContactSection() {
       setStatus("error");
       setCanRetry(false);
       setStatusMsg(
-        "Enquiry delivery is temporarily unavailable. Please reach us directly via email or WhatsApp below."
+        "Enquiry delivery is temporarily unavailable. Please reach us directly via WhatsApp below."
       );
       return;
     }
@@ -424,21 +424,7 @@ export default function ContactSection() {
               {SITE.contact.blurb}
             </p>
 
-            <dl className="mt-10 space-y-6 border-t border-white/12 pt-8 text-sm">
-              <div>
-                <dt className="text-[10px] font-light uppercase tracking-[0.26em] text-grey-400">
-                  Email
-                </dt>
-                <dd className="mt-1">
-                  <a
-                    href={SITE.contact.emailHref}
-                    className="text-base font-light text-grey-50 transition-colors hover:text-white underline decoration-white/25 underline-offset-4"
-                  >
-                    {SITE.contact.email}
-                  </a>
-                </dd>
-              </div>
-
+            <dl className="mt-8 space-y-6 border-t border-white/12 pt-8 text-sm">
               <div>
                 <dt className="text-[10px] font-light uppercase tracking-[0.26em] text-grey-400">
                   Phone / WhatsApp
@@ -503,7 +489,7 @@ export default function ContactSection() {
             </dl>
 
             {/* Decorative Dot Indicator Echo from Mockup */}
-            <div aria-hidden="true" className="mt-10 flex items-center gap-2.5">
+            <div aria-hidden="true" className="mt-8 flex items-center gap-2.5">
               <span className="h-2.5 w-2.5 rounded-full border border-grey-300" />
               <span className="h-2.5 w-2.5 rounded-full border border-grey-300" />
               <span className="h-2.5 w-2.5 rounded-full bg-grey-50" />
@@ -823,12 +809,6 @@ export default function ContactSection() {
                                 Retry Send
                               </button>
                             )}
-                            <a
-                              href={SITE.contact.emailHref}
-                              className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              Email {SITE.contact.email}
-                            </a>
                             <a
                               href={SITE.contact.whatsappHref}
                               target="_blank"

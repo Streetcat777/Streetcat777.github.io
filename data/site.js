@@ -221,8 +221,6 @@ export const SITE = {
      * Studio contact details — wired across Contact section, Full-Screen Menu,
      * Footer, SEO metadata, and JSON-LD LocalBusiness schema.
      */
-    email: "ascenthourmedia@gmail.com",
-    emailHref: "mailto:ascenthourmedia@gmail.com",
     phone: "+91 75588 43239",
     phoneHref: "tel:+917558843239",
     telephoneE164: "+917558843239",

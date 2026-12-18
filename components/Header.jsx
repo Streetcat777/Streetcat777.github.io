@@ -242,12 +242,6 @@ export default function Header() {
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10 px-6 sm:px-12 lg:px-20 py-6 text-xs tracking-wider text-grey-300">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
             <a
-              href={SITE.contact.emailHref}
-              className="hover:text-white transition-colors"
-            >
-              {SITE.contact.email}
-            </a>
-            <a
               href={SITE.contact.instagramHref}
               target="_blank"
               rel="noopener noreferrer"
