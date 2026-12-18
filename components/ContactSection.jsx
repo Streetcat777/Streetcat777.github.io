@@ -100,7 +100,7 @@ function FieldError({ id, message }) {
 
 /**
  * Contact / Enquiry Section:
- * - Left: Phone/WhatsApp with Click-to-Chat button, Instagram, Kochi location
+ * - Left: Instagram and Kochi, Kerala location
  * - Right: Mockup-styled pale-grey glass card (#ECEFF0) with pill inputs,
  *   live validation, checkbox honeypot field, and Web3Forms / Formspree integration
  */
@@ -271,7 +271,7 @@ export default function ContactSection() {
       setStatus("error");
       setCanRetry(false);
       setStatusMsg(
-        "Enquiry delivery is temporarily unavailable. Please reach us directly via WhatsApp below."
+        "Enquiry delivery is temporarily unavailable. Please reach us directly via Instagram."
       );
       return;
     }
@@ -409,7 +409,7 @@ export default function ContactSection() {
       <WaveLayers variant="contact" />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Direct Studio Contact Details */}
           <div className="lg:col-span-5">
             <p className="mb-4 text-[10px] sm:text-[11px] font-light uppercase tracking-[0.28em] text-grey-300">
@@ -425,43 +425,6 @@ export default function ContactSection() {
             </p>
 
             <dl className="mt-8 space-y-6 border-t border-white/12 pt-8 text-sm">
-              <div>
-                <dt className="text-[10px] font-light uppercase tracking-[0.26em] text-grey-400">
-                  Phone / WhatsApp
-                </dt>
-                <dd className="mt-1 flex flex-wrap items-center gap-4">
-                  <a
-                    href={SITE.contact.phoneHref}
-                    className="text-base font-light text-grey-50 transition-colors hover:text-white"
-                  >
-                    {SITE.contact.phone}
-                  </a>
-                </dd>
-                <div className="mt-3">
-                  <GlowButton
-                    as="a"
-                    href={SITE.contact.whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2.5 text-[11px] font-light uppercase tracking-[0.2em] text-grey-50"
-                  >
-                    <svg
-                      className="h-4 w-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                    </svg>
-                    <span>{SITE.contact.whatsappLabel}</span>
-                  </GlowButton>
-                </div>
-              </div>
-
               <div>
                 <dt className="text-[10px] font-light uppercase tracking-[0.26em] text-grey-400">
                   Instagram
@@ -797,26 +760,16 @@ export default function ContactSection() {
                         }`}
                       >
                         <p>{statusMsg}</p>
-                        {status === "error" && (canRetry || !hasDeliveryProvider) && (
+                        {status === "error" && canRetry && (
                           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-2.5 text-[11px]">
-                            {canRetry && (
-                              <button
-                                type="button"
-                                onClick={submitEnquiry}
-                                disabled={status === "submitting"}
-                                className="cursor-pointer rounded-full border border-white/35 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50"
-                              >
-                                Retry Send
-                              </button>
-                            )}
-                            <a
-                              href={SITE.contact.whatsappHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            <button
+                              type="button"
+                              onClick={submitEnquiry}
+                              disabled={status === "submitting"}
+                              className="cursor-pointer rounded-full border border-white/35 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50"
                             >
-                              WhatsApp Studio
-                            </a>
+                              Retry Send
+                            </button>
                           </div>
                         )}
                       </div>

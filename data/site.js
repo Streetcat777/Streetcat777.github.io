@@ -221,12 +221,6 @@ export const SITE = {
      * Studio contact details — wired across Contact section, Full-Screen Menu,
      * Footer, SEO metadata, and JSON-LD LocalBusiness schema.
      */
-    phone: "+91 75588 43239",
-    phoneHref: "tel:+917558843239",
-    telephoneE164: "+917558843239",
-    whatsappHref:
-      "https://wa.me/917558843239?text=Hello%20Ascent%20Hour%20Productions%2C%20I%20would%20like%20to%20discuss%20a%20video%20project.",
-    whatsappLabel: "Chat on WhatsApp",
     instagramLabel: "@ascenthour",
     instagramHref:
       "https://www.instagram.com/ascenthour?cnvx=MWE1NnluMWtpMzFjNw%3D%3D&utm_source=qr",

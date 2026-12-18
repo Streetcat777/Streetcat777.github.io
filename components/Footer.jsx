@@ -44,12 +44,6 @@ export default function Footer() {
           },
         ]
       : []),
-    {
-      label: "WhatsApp",
-      href: SITE.contact.whatsappHref,
-      external: true,
-      ariaLabel: "Chat with Ascent Hour Productions on WhatsApp (opens in a new tab)",
-    },
   ];
 
   const handleAnchorClick = (e, href) => {

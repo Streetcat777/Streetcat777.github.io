@@ -51,11 +51,9 @@ export const metadata = {
     follow: true,
   },
   other: {
-    "contact:phone_number": SITE.contact.telephoneE164,
     "business:contact_data:locality": "Kochi",
     "business:contact_data:region": "Kerala",
     "business:contact_data:country_name": "India",
-    "business:contact_data:phone_number": SITE.contact.telephoneE164,
   },
 };
 
@@ -75,10 +73,8 @@ export default function RootLayout({ children }) {
     description: SITE.seo.description,
     url: SITE.seo.siteUrl,
     image: `${SITE.seo.siteUrl}${SITE.seo.ogImage}`,
-    telephone: SITE.contact.telephoneE164,
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: SITE.contact.telephoneE164,
       contactType: "customer service",
       areaServed: "IN",
       availableLanguage: ["English", "Malayalam"],
