@@ -346,12 +346,28 @@ html[data-hero-revealed="1"] .hero-anim-initial {
   .wave-drift-a,
   .wave-drift-b,
   .animate-arrow-bob,
-  .kenburns-montage {
+  .kenburns-montage,
+  .enquiry-confirm-panel {
     animation: none !important;
   }
   .glossy-pill-btn::after {
     display: none;
   }
+}
+
+@keyframes enquiry-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enquiry-confirm-panel {
+  animation: enquiry-confirm-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ==========================================================================

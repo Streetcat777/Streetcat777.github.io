@@ -114,10 +114,45 @@ export default function ContactSection() {
   const [canRetry, setCanRetry] = useState(false);
   const [focusRequest, setFocusRequest] = useState(null);
   const submittingRef = useRef(false);
+  const cardRef = useRef(null);
+  const successPanelRef = useRef(null);
 
   const web3Key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() || "";
   const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim() || "";
   const hasDeliveryProvider = Boolean(web3Key || formspreeId);
+
+  const scrollElementClearOfHeader = (targetEl) => {
+    if (!targetEl) return;
+    const headerEl = document.querySelector("header");
+    const headerHeight = headerEl
+      ? headerEl.getBoundingClientRect().height
+      : window.innerWidth >= 640
+      ? 78
+      : 68;
+
+    const topSafeOffset = headerHeight + 28;
+    const bottomSafeLimit = window.innerHeight - 24;
+    const rect = targetEl.getBoundingClientRect();
+
+    if (rect.top < topSafeOffset || rect.bottom > bottomSafeLimit) {
+      const targetTop = Math.max(
+        0,
+        Math.round(window.scrollY + rect.top - topSafeOffset)
+      );
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (window.__ascentLenis && !reducedMotion) {
+        window.__ascentLenis.scrollTo(targetTop, { duration: 0.55 });
+      } else {
+        window.scrollTo({
+          top: targetTop,
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+    }
+  };
 
   useEffect(() => {
     if (!focusRequest?.key) return;
@@ -127,44 +162,31 @@ export default function ContactSection() {
       if (!fieldEl) return;
 
       const groupEl = fieldEl.closest("[data-field-group]") || fieldEl;
-      const headerEl = document.querySelector("header");
-      const headerHeight = headerEl
-        ? headerEl.getBoundingClientRect().height
-        : window.innerWidth >= 640
-        ? 78
-        : 68;
-
-      const topSafeOffset = headerHeight + 28;
-      const bottomSafeLimit = window.innerHeight - 24;
-      const groupRect = groupEl.getBoundingClientRect();
-
-      const needsScroll =
-        groupRect.top < topSafeOffset || groupRect.bottom > bottomSafeLimit;
-
       fieldEl.focus({ preventScroll: true });
+      scrollElementClearOfHeader(groupEl);
+    });
 
-      if (needsScroll) {
-        const targetTop = Math.max(
-          0,
-          Math.round(window.scrollY + groupRect.top - topSafeOffset)
-        );
-        const reducedMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
+    return () => window.cancelAnimationFrame(rafId);
+  }, [focusRequest]);
 
-        if (window.__ascentLenis && !reducedMotion) {
-          window.__ascentLenis.scrollTo(targetTop, { duration: 0.55 });
-        } else {
-          window.scrollTo({
-            top: targetTop,
-            behavior: reducedMotion ? "auto" : "smooth",
-          });
+  useEffect(() => {
+    if (status !== "success") return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (successPanelRef.current) {
+        successPanelRef.current.focus({ preventScroll: true });
+      }
+      if (cardRef.current) {
+        const headerHeight =
+          document.querySelector("header")?.getBoundingClientRect().height || 78;
+        if (cardRef.current.getBoundingClientRect().top < headerHeight + 20) {
+          scrollElementClearOfHeader(cardRef.current);
         }
       }
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [focusRequest]);
+  }, [status]);
 
   const validateAll = (currentForm = form) => {
     const nextErrors = {};
@@ -361,6 +383,20 @@ export default function ContactSection() {
     await submitEnquiry();
   };
 
+  const handleResetEnquiry = () => {
+    setForm(INITIAL_FORM);
+    setErrors({});
+    setTouched({});
+    setSubmittedOnce(false);
+    setStatus("idle");
+    setStatusMsg("");
+    setCanRetry(false);
+    setFocusRequest((prev) => ({
+      key: "name",
+      seq: (prev?.seq || 0) + 1,
+    }));
+  };
+
   return (
     <section
       id="contact"
@@ -478,11 +514,59 @@ export default function ContactSection() {
 
           {/* Right Column: Mockup-Styled Pale Grey (#ECEFF0) Glass Card */}
           <div className="lg:col-span-7">
-            <div className="glass-card-light rounded-[2rem] p-7 sm:p-10 lg:p-12 text-grey-950">
+            <div
+              ref={cardRef}
+              className="glass-card-light scroll-mt-[96px] sm:scroll-mt-[106px] rounded-[2rem] p-7 sm:p-10 lg:p-12 text-grey-950"
+            >
               <h3 className="text-center text-xs sm:text-sm font-medium uppercase tracking-[0.34em] text-grey-800">
                 {SITE.contact.form.cardTitle}
               </h3>
 
+              {status === "success" ? (
+                <div
+                  id="enquiry-confirmation"
+                  ref={successPanelRef}
+                  tabIndex={-1}
+                  role="status"
+                  aria-live="polite"
+                  className="enquiry-confirm-panel mt-8 flex min-h-[420px] sm:min-h-[500px] flex-col items-center justify-center rounded-3xl border border-grey-300/80 bg-white/55 px-6 py-12 text-center focus:outline-none sm:px-10"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="flex h-14 w-14 items-center justify-center rounded-full border border-grey-900/20 bg-white/90 text-grey-950 shadow-[0_8px_22px_-10px_rgba(0,0,0,0.22)]"
+                  >
+                    <svg
+                      className="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                  </div>
+
+                  <h4 className="mt-6 font-display font-normal text-3xl sm:text-4xl leading-[1.08] tracking-[-0.015em] text-grey-950">
+                    Enquiry Received
+                  </h4>
+
+                  <p className="mt-4 max-w-md text-sm sm:text-[15px] font-light leading-relaxed text-grey-700">
+                    Thank you for reaching out to Ascent Hour Productions. Our team will review your project requirements and get back to you shortly.
+                  </p>
+
+                  <div aria-hidden="true" className="my-7 h-px w-12 bg-grey-400/60" />
+
+                  <button
+                    type="button"
+                    onClick={handleResetEnquiry}
+                    className="cursor-pointer rounded-full border border-grey-900/30 bg-white/80 px-7 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-grey-950 transition-all duration-300 hover:border-grey-950 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grey-950 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ECEFF0]"
+                  >
+                    Submit Another Enquiry
+                  </button>
+                </div>
+              ) : (
               <form
                 onSubmit={handleSubmit}
                 noValidate
@@ -759,6 +843,7 @@ export default function ContactSection() {
                     )}
                 </div>
               </form>
+              )}
             </div>
           </div>
         </div>
