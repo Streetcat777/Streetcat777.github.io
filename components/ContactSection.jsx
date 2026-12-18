@@ -12,14 +12,20 @@ const INITIAL_FORM = {
   company: "",
   projectType: SITE.contact.form.projectTypes[0],
   message: "",
-  botcheck: "",
+  botcheck: false,
+};
+
+const FIELD_IDS = {
+  name: "enquiry-name",
+  email: "enquiry-email",
+  message: "enquiry-message",
 };
 
 /**
  * Contact / Enquiry Section:
  * - Left: Email, Phone/WhatsApp with Click-to-Chat button, Instagram, Kochi location
  * - Right: Mockup-styled pale-grey glass card (#ECEFF0) with pill inputs,
- *   validation, honeypot field, and Web3Forms / Formspree env-variable integration
+ *   validation, checkbox honeypot field, and Web3Forms / Formspree integration
  */
 export default function ContactSection() {
   const [form, setForm] = useState(INITIAL_FORM);
@@ -37,8 +43,8 @@ export default function ContactSection() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = "Please enter a valid email address.";
     }
-    if (!form.message.trim() || form.message.trim().length < 10) {
-      nextErrors.message = "Please share a brief overview (at least 10 characters).";
+    if (!form.message.trim()) {
+      nextErrors.message = "Please enter your message or project brief.";
     }
     return nextErrors;
   };
@@ -69,8 +75,12 @@ export default function ContactSection() {
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setStatus("idle");
-      setStatusMsg("");
+      setStatus("error");
+      setStatusMsg("Please fill in the highlighted required fields above and try again.");
+      const firstInvalidKey = ["name", "email", "message"].find((k) => validationErrors[k]);
+      if (firstInvalidKey) {
+        document.getElementById(FIELD_IDS[firstInvalidKey])?.focus();
+      }
       return;
     }
 
@@ -80,7 +90,7 @@ export default function ContactSection() {
     if (!web3Key && !formspreeId) {
       setStatus("error");
       setStatusMsg(
-        "Enquiry delivery is temporarily unavailable. Please reach us directly via email or WhatsApp."
+        `Enquiry delivery is temporarily unavailable. Please reach us directly at ${SITE.contact.email} or via WhatsApp.`
       );
       return;
     }
@@ -93,24 +103,31 @@ export default function ContactSection() {
     const trimmedCompany = form.company.trim() || "Not specified";
     const trimmedMessage = form.message.trim();
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
     try {
       if (web3Key) {
+        // Use FormData (multipart/form-data) so browsers issue a CORS-safelisted
+        // simple POST without an extra preflight OPTIONS request.
+        const payload = new FormData();
+        payload.append("access_key", web3Key);
+        payload.append("subject", "New Project Enquiry | Ascent Hour Productions");
+        payload.append("from_name", SITE.brand.fullName);
+        payload.append("replyto", trimmedEmail);
+        payload.append("name", trimmedName);
+        payload.append("email", trimmedEmail);
+        payload.append("company", trimmedCompany);
+        payload.append("project_type", form.projectType);
+        payload.append("message", trimmedMessage);
+
         const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: web3Key,
-            subject: "New Project Enquiry | Ascent Hour Productions",
-            from_name: SITE.brand.fullName,
-            replyto: trimmedEmail,
-            name: trimmedName,
-            email: trimmedEmail,
-            company: trimmedCompany,
-            project_type: form.projectType,
-            message: trimmedMessage,
-            botcheck: false,
-          }),
+          headers: { Accept: "application/json" },
+          body: payload,
+          signal: controller.signal,
         });
+
         let data = {};
         try {
           data = await res.json();
@@ -118,7 +135,11 @@ export default function ContactSection() {
           data = {};
         }
         if (!res.ok || !data.success) {
-          throw new Error(data.message || "Submission failed");
+          const reason =
+            typeof data?.message === "string" && data.message.trim()
+              ? data.message.trim()
+              : `HTTP ${res.status || "error"}`;
+          throw new Error(reason);
         }
       } else if (formspreeId) {
         const endpoint = formspreeId.startsWith("http")
@@ -136,20 +157,40 @@ export default function ContactSection() {
             projectType: form.projectType,
             message: trimmedMessage,
           }),
+          signal: controller.signal,
         });
         if (!res.ok) {
-          throw new Error("Unable to deliver enquiry");
+          throw new Error(`HTTP ${res.status}`);
         }
       }
 
       setStatus("success");
       setStatusMsg(SITE.contact.form.successMessage);
+      setErrors({});
       setForm(INITIAL_FORM);
-    } catch {
+    } catch (err) {
       setStatus("error");
-      setStatusMsg(
-        "Something went wrong sending your enquiry. Please try again or reach us directly via email or WhatsApp."
-      );
+      if (err?.name === "AbortError") {
+        setStatusMsg(
+          `The request timed out. Please try again or reach us directly at ${SITE.contact.email} or via WhatsApp.`
+        );
+      } else {
+        const rawMsg = typeof err?.message === "string" ? err.message.trim() : "";
+        const isNetworkErr =
+          !rawMsg ||
+          /failed to fetch|networkerror|load failed|fetch/i.test(rawMsg);
+        const isSensitive = /key|token|secret|uuid/i.test(rawMsg);
+        const detail = isNetworkErr
+          ? "network or browser connection blocked"
+          : isSensitive
+          ? "service configuration issue"
+          : rawMsg;
+        setStatusMsg(
+          `Unable to send your enquiry (${detail}). Please try again or reach us directly at ${SITE.contact.email} or via WhatsApp.`
+        );
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 
@@ -283,14 +324,15 @@ export default function ContactSection() {
               >
                 {/* Anti-spam Honeypot */}
                 <input
-                  type="text"
+                  type="checkbox"
                   name="botcheck"
-                  value={form.botcheck}
-                  onChange={handleChange}
+                  checked={form.botcheck}
+                  onChange={(e) => setForm((prev) => ({ ...prev, botcheck: e.target.checked }))}
                   tabIndex={-1}
                   autoComplete="off"
                   aria-hidden="true"
-                  className="sr-only"
+                  className="hidden"
+                  style={{ display: "none" }}
                 />
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -313,13 +355,17 @@ export default function ContactSection() {
                       placeholder="YOUR NAME"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? "enquiry-name-error" : undefined}
-                      className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
+                      className={`w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                        errors.name
+                          ? "border-grey-950 ring-1 ring-grey-950/35"
+                          : "border-grey-400"
+                      }`}
                     />
                     {errors.name && (
                       <p
                         id="enquiry-name-error"
                         role="alert"
-                        className="mt-1.5 pl-4 text-xs font-medium text-grey-900"
+                        className="mt-1.5 pl-4 text-xs font-medium text-grey-950"
                       >
                         {errors.name}
                       </p>
@@ -345,13 +391,17 @@ export default function ContactSection() {
                       placeholder="YOUR EMAIL"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "enquiry-email-error" : undefined}
-                      className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
+                      className={`w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                        errors.email
+                          ? "border-grey-950 ring-1 ring-grey-950/35"
+                          : "border-grey-400"
+                      }`}
                     />
                     {errors.email && (
                       <p
                         id="enquiry-email-error"
                         role="alert"
-                        className="mt-1.5 pl-4 text-xs font-medium text-grey-900"
+                        className="mt-1.5 pl-4 text-xs font-medium text-grey-950"
                       >
                         {errors.email}
                       </p>
@@ -430,13 +480,17 @@ export default function ContactSection() {
                     placeholder="TELL US ABOUT YOUR PROJECT, TIMELINE & VISION"
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? "enquiry-message-error" : undefined}
-                    className="w-full rounded-3xl border border-grey-400 bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y"
+                    className={`w-full rounded-3xl border bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y ${
+                      errors.message
+                        ? "border-grey-950 ring-1 ring-grey-950/35"
+                        : "border-grey-400"
+                    }`}
                   />
                   {errors.message && (
                     <p
                       id="enquiry-message-error"
                       role="alert"
-                      className="mt-1.5 pl-4 text-xs font-medium text-grey-900"
+                      className="mt-1.5 pl-4 text-xs font-medium text-grey-950"
                     >
                       {errors.message}
                     </p>
@@ -464,6 +518,7 @@ export default function ContactSection() {
                 {/* Live Region Feedback */}
                 {statusMsg && (
                   <div
+                    id="enquiry-form-status"
                     role={status === "error" ? "alert" : "status"}
                     aria-live="polite"
                     className={`rounded-2xl border px-4 py-3 text-xs leading-relaxed ${
