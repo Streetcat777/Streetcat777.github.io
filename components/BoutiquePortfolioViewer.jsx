@@ -70,7 +70,22 @@ export default function BoutiquePortfolioViewer({ pdf }) {
       }
     });
 
-    setCurrentPage(closestIdx + 1);
+    const pageNum = closestIdx + 1;
+    setCurrentPage(pageNum);
+    setLoadedPages((prev) => {
+      if (
+        prev.has(pageNum) &&
+        (pageNum <= 1 || prev.has(pageNum - 1)) &&
+        (pageNum >= pages.length || prev.has(pageNum + 1))
+      ) {
+        return prev;
+      }
+      const next = new Set(prev);
+      if (pageNum > 1) next.add(pageNum - 1);
+      next.add(pageNum);
+      if (pageNum < pages.length) next.add(pageNum + 1);
+      return next;
+    });
   }, [headerHeight, pages.length]);
 
   useEffect(() => {
@@ -324,7 +339,7 @@ export default function BoutiquePortfolioViewer({ pdf }) {
                       alt={`${BOUTIQUE_DATA.imagesCard.modalTitle} — Page ${page.page} of ${totalPages}`}
                       width={page.width}
                       height={page.height}
-                      loading={idx < 3 ? "eager" : "lazy"}
+                      loading="eager"
                       decoding="async"
                       className="block h-full w-full object-contain select-none"
                     />
