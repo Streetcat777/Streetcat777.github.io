@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SITE } from "@/data/site";
 import GlowButton from "@/components/GlowButton";
 import WaveLayers from "@/components/WaveLayers";
@@ -32,19 +32,67 @@ export default function ContactSection() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // "idle" | "submitting" | "success" | "error"
   const [statusMsg, setStatusMsg] = useState("");
+  const [focusRequest, setFocusRequest] = useState(null);
+
+  useEffect(() => {
+    if (!focusRequest?.key) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const fieldEl = document.getElementById(FIELD_IDS[focusRequest.key]);
+      if (!fieldEl) return;
+
+      const groupEl = fieldEl.closest("[data-field-group]") || fieldEl;
+      const headerEl = document.querySelector("header");
+      const headerHeight = headerEl
+        ? headerEl.getBoundingClientRect().height
+        : window.innerWidth >= 640
+        ? 78
+        : 68;
+
+      const topSafeOffset = headerHeight + 28;
+      const bottomSafeLimit = window.innerHeight - 24;
+      const groupRect = groupEl.getBoundingClientRect();
+
+      const needsScroll =
+        groupRect.top < topSafeOffset || groupRect.bottom > bottomSafeLimit;
+
+      fieldEl.focus({ preventScroll: true });
+
+      if (needsScroll) {
+        const targetTop = Math.max(
+          0,
+          Math.round(window.scrollY + groupRect.top - topSafeOffset)
+        );
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        if (window.__ascentLenis && !reducedMotion) {
+          window.__ascentLenis.scrollTo(targetTop, { duration: 0.55 });
+        } else {
+          window.scrollTo({
+            top: targetTop,
+            behavior: reducedMotion ? "auto" : "smooth",
+          });
+        }
+      }
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [focusRequest]);
 
   const validate = () => {
     const nextErrors = {};
     if (!form.name.trim()) {
-      nextErrors.name = "Please enter your name.";
+      nextErrors.name = "Name is required.";
     }
     if (!form.email.trim()) {
-      nextErrors.email = "Please enter your email address.";
+      nextErrors.email = "Email is required.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
+      nextErrors.email = "Enter a valid email.";
     }
     if (!form.message.trim()) {
-      nextErrors.message = "Please enter your message or project brief.";
+      nextErrors.message = "Enter your project brief.";
     }
     return nextErrors;
   };
@@ -76,10 +124,13 @@ export default function ContactSection() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatus("error");
-      setStatusMsg("Please fill in the highlighted required fields above and try again.");
+      setStatusMsg("Please complete the highlighted required fields.");
       const firstInvalidKey = ["name", "email", "message"].find((k) => validationErrors[k]);
       if (firstInvalidKey) {
-        document.getElementById(FIELD_IDS[firstInvalidKey])?.focus();
+        setFocusRequest((prev) => ({
+          key: firstInvalidKey,
+          seq: (prev?.seq || 0) + 1,
+        }));
       }
       return;
     }
@@ -320,7 +371,7 @@ export default function ContactSection() {
                 onSubmit={handleSubmit}
                 noValidate
                 aria-busy={status === "submitting"}
-                className="mt-8 space-y-5"
+                className="mt-8 space-y-3"
               >
                 {/* Anti-spam Honeypot */}
                 <input
@@ -335,9 +386,9 @@ export default function ContactSection() {
                   style={{ display: "none" }}
                 />
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
                   {/* Name */}
-                  <div>
+                  <div data-field-group="name" className="scroll-mt-[96px] sm:scroll-mt-[106px]">
                     <label
                       htmlFor="enquiry-name"
                       className="mb-1.5 block pl-4 text-[10px] font-medium uppercase tracking-[0.22em] text-grey-700"
@@ -355,25 +406,27 @@ export default function ContactSection() {
                       placeholder="YOUR NAME"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? "enquiry-name-error" : undefined}
-                      className={`w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
                         errors.name
                           ? "border-grey-950 ring-1 ring-grey-950/35"
                           : "border-grey-400"
                       }`}
                     />
-                    {errors.name && (
-                      <p
-                        id="enquiry-name-error"
-                        role="alert"
-                        className="mt-1.5 pl-4 text-xs font-medium text-grey-950"
-                      >
-                        {errors.name}
-                      </p>
-                    )}
+                    <div className="mt-1.5 min-h-[20px] pl-4">
+                      {errors.name && (
+                        <p
+                          id="enquiry-name-error"
+                          role="alert"
+                          className="text-xs font-medium leading-5 text-grey-950"
+                        >
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   {/* Email */}
-                  <div>
+                  <div data-field-group="email" className="scroll-mt-[96px] sm:scroll-mt-[106px]">
                     <label
                       htmlFor="enquiry-email"
                       className="mb-1.5 block pl-4 text-[10px] font-medium uppercase tracking-[0.22em] text-grey-700"
@@ -391,27 +444,29 @@ export default function ContactSection() {
                       placeholder="YOUR EMAIL"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "enquiry-email-error" : undefined}
-                      className={`w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
+                      className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 ${
                         errors.email
                           ? "border-grey-950 ring-1 ring-grey-950/35"
                           : "border-grey-400"
                       }`}
                     />
-                    {errors.email && (
-                      <p
-                        id="enquiry-email-error"
-                        role="alert"
-                        className="mt-1.5 pl-4 text-xs font-medium text-grey-950"
-                      >
-                        {errors.email}
-                      </p>
-                    )}
+                    <div className="mt-1.5 min-h-[20px] pl-4">
+                      {errors.email && (
+                        <p
+                          id="enquiry-email-error"
+                          role="alert"
+                          className="text-xs font-medium leading-5 text-grey-950"
+                        >
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-5 pb-2 sm:grid-cols-2">
                   {/* Company */}
-                  <div>
+                  <div data-field-group="company" className="scroll-mt-[96px] sm:scroll-mt-[106px]">
                     <label
                       htmlFor="enquiry-company"
                       className="mb-1.5 block pl-4 text-[10px] font-medium uppercase tracking-[0.22em] text-grey-700"
@@ -426,12 +481,12 @@ export default function ContactSection() {
                       value={form.company}
                       onChange={handleChange}
                       placeholder="BRAND / COMPANY"
-                      className="w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
+                      className="scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.14em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
                     />
                   </div>
 
                   {/* Project Type */}
-                  <div>
+                  <div data-field-group="projectType" className="scroll-mt-[96px] sm:scroll-mt-[106px]">
                     <label
                       htmlFor="enquiry-project-type"
                       className="mb-1.5 block pl-4 text-[10px] font-medium uppercase tracking-[0.22em] text-grey-700"
@@ -444,7 +499,7 @@ export default function ContactSection() {
                         name="projectType"
                         value={form.projectType}
                         onChange={handleChange}
-                        className="w-full appearance-none rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 pr-10 text-sm text-grey-950 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
+                        className="scroll-mt-[96px] sm:scroll-mt-[106px] w-full appearance-none rounded-full border border-grey-400 bg-white/90 px-5 py-3.5 pr-10 text-sm text-grey-950 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20"
                       >
                         {SITE.contact.form.projectTypes.map((type) => (
                           <option key={type} value={type}>
@@ -463,7 +518,7 @@ export default function ContactSection() {
                 </div>
 
                 {/* Message */}
-                <div>
+                <div data-field-group="message" className="scroll-mt-[96px] sm:scroll-mt-[106px]">
                   <label
                     htmlFor="enquiry-message"
                     className="mb-1.5 block pl-4 text-[10px] font-medium uppercase tracking-[0.22em] text-grey-700"
@@ -480,32 +535,34 @@ export default function ContactSection() {
                     placeholder="TELL US ABOUT YOUR PROJECT, TIMELINE & VISION"
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? "enquiry-message-error" : undefined}
-                    className={`w-full rounded-3xl border bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y ${
+                    className={`scroll-mt-[96px] sm:scroll-mt-[106px] w-full rounded-3xl border bg-white/90 px-5 py-4 text-sm text-grey-950 placeholder:text-[11px] placeholder:tracking-[0.12em] placeholder:text-grey-600 focus:border-grey-950 focus:outline-none focus:ring-2 focus:ring-grey-900/20 resize-y ${
                       errors.message
                         ? "border-grey-950 ring-1 ring-grey-950/35"
                         : "border-grey-400"
                     }`}
                   />
-                  {errors.message && (
-                    <p
-                      id="enquiry-message-error"
-                      role="alert"
-                      className="mt-1.5 pl-4 text-xs font-medium text-grey-950"
-                    >
-                      {errors.message}
-                    </p>
-                  )}
+                  <div className="mt-1.5 min-h-[20px] pl-4">
+                    {errors.message && (
+                      <p
+                        id="enquiry-message-error"
+                        role="alert"
+                        className="text-xs font-medium leading-5 text-grey-950"
+                      >
+                        {errors.message}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Submit Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 pt-1">
                   <GlowButton
                     type="submit"
                     variant="gradient"
                     disabled={status === "submitting"}
                     className="px-9 py-3.5 text-xs font-medium uppercase tracking-[0.22em] text-white disabled:opacity-65"
                   >
-                    <span>
+                    <span className="whitespace-nowrap">
                       {status === "submitting" ? "Sending..." : SITE.contact.form.submitLabel}
                     </span>
                   </GlowButton>
@@ -515,21 +572,23 @@ export default function ContactSection() {
                   </span>
                 </div>
 
-                {/* Live Region Feedback */}
-                {statusMsg && (
-                  <div
-                    id="enquiry-form-status"
-                    role={status === "error" ? "alert" : "status"}
-                    aria-live="polite"
-                    className={`rounded-2xl border px-4 py-3 text-xs leading-relaxed ${
-                      status === "error"
-                        ? "border-grey-800 bg-grey-900 text-grey-50"
-                        : "border-grey-500/40 bg-white/80 text-grey-900"
-                    }`}
-                  >
-                    {statusMsg}
-                  </div>
-                )}
+                {/* Fixed-Height Live Region Feedback (prevents vertical layout jumps) */}
+                <div className="min-h-[72px] sm:min-h-[54px]">
+                  {statusMsg && (
+                    <div
+                      id="enquiry-form-status"
+                      role={status === "error" ? "alert" : "status"}
+                      aria-live="polite"
+                      className={`rounded-2xl border px-4 py-3 text-xs leading-snug sm:leading-relaxed ${
+                        status === "error"
+                          ? "border-grey-800 bg-grey-900 text-grey-50"
+                          : "border-grey-500/40 bg-white/80 text-grey-900"
+                      }`}
+                    >
+                      {statusMsg}
+                    </div>
+                  )}
+                </div>
               </form>
             </div>
           </div>
