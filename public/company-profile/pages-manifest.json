@@ -1,0 +1,103 @@
+{
+  "sourceFilename": "Ascent-Hour-Productions-Company-Profile.pdf",
+  "pdfPath": "/company-profile/Ascent-Hour-Productions-Company-Profile.pdf",
+  "size": 783362,
+  "sha256": "8eba43b2302b7bf46af98c31ddd1ff906c2bd0b63f11972bf6415dcc9ec0a346",
+  "viewerWidth": 1600,
+  "viewerQuality": 92,
+  "pageCount": 6,
+  "cover": "/company-profile/pages/page-01.webp",
+  "coverWidth": 1600,
+  "coverHeight": 900,
+  "sections": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "startPage": 1
+    },
+    {
+      "id": "about-us",
+      "label": "About Us",
+      "startPage": 2
+    },
+    {
+      "id": "capabilities",
+      "label": "Capabilities",
+      "startPage": 3
+    },
+    {
+      "id": "collaboration",
+      "label": "Collaboration",
+      "startPage": 4
+    },
+    {
+      "id": "approach",
+      "label": "Process",
+      "startPage": 5
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "startPage": 6
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "src": "/company-profile/pages/page-01.webp",
+      "width": 1600,
+      "height": 900,
+      "links": []
+    },
+    {
+      "page": 2,
+      "src": "/company-profile/pages/page-02.webp",
+      "width": 1600,
+      "height": 900,
+      "links": []
+    },
+    {
+      "page": 3,
+      "src": "/company-profile/pages/page-03.webp",
+      "width": 1600,
+      "height": 900,
+      "links": []
+    },
+    {
+      "page": 4,
+      "src": "/company-profile/pages/page-04.webp",
+      "width": 1600,
+      "height": 900,
+      "links": []
+    },
+    {
+      "page": 5,
+      "src": "/company-profile/pages/page-05.webp",
+      "width": 1600,
+      "height": 900,
+      "links": []
+    },
+    {
+      "page": 6,
+      "src": "/company-profile/pages/page-06.webp",
+      "width": 1600,
+      "height": 900,
+      "links": [
+        {
+          "uri": "https://ascenthour.in/#contact",
+          "leftPct": 4.583,
+          "topPct": 72.593,
+          "widthPct": 18.999,
+          "heightPct": 6.111
+        },
+        {
+          "uri": "https://www.instagram.com/ascenthour/",
+          "leftPct": 43.75,
+          "topPct": 72.593,
+          "widthPct": 10.989,
+          "heightPct": 6.111
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,12 @@ export default function sitemap() {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/company-profile/`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/terms/`,
       lastModified: new Date(),
       changeFrequency: "yearly",

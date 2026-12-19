@@ -109,7 +109,7 @@ export const SITE = {
     ],
     journalHref: "",
     linkedinHref: "",
-    companyProfileHref: "",
+    companyProfileHref: "/company-profile/",
   },
 
   hero: {
