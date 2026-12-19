@@ -132,7 +132,7 @@ const CompanyProfilePageCard = memo(function CompanyProfilePageCard({
             height={page.height}
             loading="eager"
             decoding={isFirstPage ? "sync" : "async"}
-            fetchPriority={isFirstPage ? "high" : "auto"}
+            fetchPriority={isFirstPage ? "high" : page.page <= 3 ? "low" : "auto"}
             onError={() => onImageError(page.page)}
             className="block h-full w-full select-none object-contain"
           />
@@ -194,7 +194,7 @@ function StartProjectFooter({ href, className = "" }) {
 export default function CompanyProfileViewer({ profile }) {
   const pageRefs = useRef(new Map());
 
-  const [renderedPages, setRenderedPages] = useState(() => new Set([1]));
+  const [renderedPages, setRenderedPages] = useState(() => new Set([1, 2, 3]));
   const [failedPages, setFailedPages] = useState(() => new Set());
 
   const pages = useMemo(() => profile?.pages || [], [profile]);
