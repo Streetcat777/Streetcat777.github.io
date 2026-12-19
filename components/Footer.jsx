@@ -162,9 +162,16 @@ export default function Footer() {
                         href={SITE.footer.companyProfileHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[32px] sm:min-h-0 items-center text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white"
+                        aria-label="Company Profile (opens in a new tab)"
+                        className="group inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white"
                       >
-                        Company Profile
+                        <span>Company Profile</span>
+                        <span
+                          aria-hidden="true"
+                          className="inline-block text-xs text-[#737373] transition-[color,transform] duration-200 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                        >
+                          ↗
+                        </span>
                       </a>
                     </li>
                   )}
