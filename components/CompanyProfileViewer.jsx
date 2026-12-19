@@ -2,6 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
+import { SITE } from "@/data/site";
+
+const ZOOM_STEPS = [1, 1.35, 1.75];
+const FALLBACK_PDF_PATH =
+  "/company-profile/Ascent-Hour-Productions-Company-Profile.pdf";
+const FALLBACK_PDF_NAME = "Ascent-Hour-Productions-Company-Profile.pdf";
+
+function formatCounter(pageNum, total) {
+  return `${String(pageNum).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+}
 
 function normalizePageLink(uri) {
   if (typeof uri !== "string") return { href: "#", isExternal: false };
@@ -20,373 +31,537 @@ function normalizePageLink(uri) {
 }
 
 /**
- * Full-page vertical Company Profile viewer rendered at /company-profile/:
- * - Zero iframe / embed dependency; displays crisp 1600px monochrome WebP slides.
- * - Sticky top bar: "Back to Site", "Company Profile", live counter ("1 / 6"),
- *   section quick-jump pills, "Zoom 100%" / "Fit Page", and "Download PDF".
- * - Preserves clickable contact & social links embedded in the official PDF.
+ * Lightweight, monochrome Company Profile deck viewer at /company-profile/:
+ * - Minimal top bar with small BrandLogo, Back to Website, and Download PDF.
+ * - Single-slide 16:9 presentation with preloaded, flicker-free crossfade across all 6 pages.
+ * - Supports Prev/Next buttons, keyboard arrows, mobile horizontal swipe, accessible
+ *   zoom + fullscreen theater mode, embedded hyperlinks, and a direct PDF fallback.
  */
 export default function CompanyProfileViewer({ profile }) {
-  const headerRef = useRef(null);
-  const pageRefs = useRef([]);
+  const viewerRegionRef = useRef(null);
+  const swipeRef = useRef(null);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isZoomed100, setIsZoomed100] = useState(false);
-  const [loadedPages, setLoadedPages] = useState(() => new Set([1, 2, 3]));
-  const [headerHeight, setHeaderHeight] = useState(72);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [zoomIndex, setZoomIndex] = useState(0);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [failedPages, setFailedPages] = useState(() => new Set());
 
   const pages = useMemo(() => profile?.pages || [], [profile]);
-  const sections = useMemo(() => profile?.sections || [], [profile]);
   const totalPages = pages.length || profile?.pageCount || 0;
+  const activePage = pages[currentIndex] || null;
+  const activeZoom = ZOOM_STEPS[zoomIndex] || 1;
+  const isFullscreen = isNativeFullscreen || isTheaterMode;
 
-  const activeSectionId = useMemo(() => {
-    if (!sections.length) return null;
-    let active = null;
-    for (const sec of sections) {
-      if (currentPage >= sec.startPage) {
-        active = sec.id;
-      }
-    }
-    return active;
-  }, [sections, currentPage]);
+  const pdfUrl = profile?.downloadUrl || FALLBACK_PDF_PATH;
+  const pdfFilename = profile?.downloadFilename || FALLBACK_PDF_NAME;
+  const startProjectHref = `${SITE.seo.siteUrl.replace(/\/$/, "")}/#contact`;
 
-  useEffect(() => {
-    const hdr = headerRef.current;
-    if (!hdr) return;
-    const syncHeight = () => {
-      setHeaderHeight(Math.ceil(hdr.getBoundingClientRect().height) + 16);
-    };
-    syncHeight();
-    const ro = new ResizeObserver(syncHeight);
-    ro.observe(hdr);
-    return () => ro.disconnect();
+  const goToPage = useCallback(
+    (idx) => {
+      if (!totalPages) return;
+      const clamped = Math.max(0, Math.min(totalPages - 1, idx));
+      setCurrentIndex(clamped);
+    },
+    [totalPages]
+  );
+
+  const goPrev = useCallback(() => {
+    goToPage(currentIndex - 1);
+  }, [currentIndex, goToPage]);
+
+  const goNext = useCallback(() => {
+    goToPage(currentIndex + 1);
+  }, [currentIndex, goToPage]);
+
+  const zoomIn = useCallback(() => {
+    setZoomIndex((prev) => Math.min(ZOOM_STEPS.length - 1, prev + 1));
   }, []);
 
-  const syncCurrentPage = useCallback(() => {
-    if (!pages.length) return;
-    const targetY = Math.min(window.innerHeight * 0.42, headerHeight + 220);
+  const zoomOut = useCallback(() => {
+    setZoomIndex((prev) => Math.max(0, prev - 1));
+  }, []);
 
-    let closestIdx = 0;
-    let closestDist = Infinity;
+  const resetZoom = useCallback(() => {
+    setZoomIndex(0);
+  }, []);
 
-    pageRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
-      const dist = Math.abs(center - targetY);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = idx;
+  const toggleFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {}
+      setIsTheaterMode(false);
+      return;
+    }
+
+    if (isTheaterMode) {
+      setIsTheaterMode(false);
+      return;
+    }
+
+    const el = viewerRegionRef.current;
+    if (el && typeof el.requestFullscreen === "function") {
+      try {
+        await el.requestFullscreen();
+        return;
+      } catch {
+        // Fallback to accessible CSS theater fullscreen (e.g. iOS Safari)
       }
-    });
-
-    const pageNum = closestIdx + 1;
-    setCurrentPage(pageNum);
-    setLoadedPages((prev) => {
-      if (
-        prev.has(pageNum) &&
-        (pageNum <= 1 || prev.has(pageNum - 1)) &&
-        (pageNum >= pages.length || prev.has(pageNum + 1))
-      ) {
-        return prev;
-      }
-      const next = new Set(prev);
-      if (pageNum > 1) next.add(pageNum - 1);
-      next.add(pageNum);
-      if (pageNum < pages.length) next.add(pageNum + 1);
-      return next;
-    });
-  }, [headerHeight, pages.length]);
+    }
+    setIsTheaterMode(true);
+  }, [isTheaterMode]);
 
   useEffect(() => {
-    if (!pages.length) return;
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        syncCurrentPage();
-      });
+    const onFsChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      setIsNativeFullscreen(active);
+      if (active) setIsTheaterMode(false);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [pages.length, syncCurrentPage]);
-
-  useEffect(() => {
-    if (!pages.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const revealed = [];
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const pNum = Number(entry.target.getAttribute("data-page"));
-            if (pNum) revealed.push(pNum);
-            observer.unobserve(entry.target);
-          }
-        });
-        if (revealed.length) {
-          setLoadedPages((prev) => {
-            const next = new Set(prev);
-            revealed.forEach((p) => {
-              next.add(p);
-              if (p + 1 <= pages.length) next.add(p + 1);
-            });
-            return next;
-          });
-        }
-      },
-      { rootMargin: "900px 0px", threshold: 0.01 }
-    );
-
-    pageRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [pages.length]);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      const smallStep = Math.round(window.innerHeight * 0.22);
-      const pageStep = Math.round(window.innerHeight * 0.85);
-
-      if (e.key === "ArrowDown") {
+      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
-        window.scrollBy({ top: smallStep, behavior: "smooth" });
-      } else if (e.key === "ArrowUp") {
+        goNext();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        window.scrollBy({ top: -smallStep, behavior: "smooth" });
-      } else if (e.key === "PageDown") {
-        e.preventDefault();
-        window.scrollBy({ top: pageStep, behavior: "smooth" });
-      } else if (e.key === "PageUp") {
-        e.preventDefault();
-        window.scrollBy({ top: -pageStep, behavior: "smooth" });
+        goPrev();
       } else if (e.key === "Home") {
         e.preventDefault();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        goToPage(0);
       } else if (e.key === "End") {
         e.preventDefault();
-        window.scrollTo({
-          top: document.documentElement.scrollHeight,
-          behavior: "smooth",
-        });
+        goToPage(totalPages - 1);
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        zoomIn();
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        zoomOut();
+      } else if (e.key === "0") {
+        e.preventDefault();
+        resetZoom();
+      } else if (e.key === "Escape" && isTheaterMode) {
+        setIsTheaterMode(false);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [goNext, goPrev, goToPage, isTheaterMode, resetZoom, totalPages, zoomIn, zoomOut]);
 
-  const scrollToSectionPage = (startPage) => {
-    const idx = Math.max(0, startPage - 1);
-    setLoadedPages((prev) => {
-      const next = new Set(prev);
-      next.add(startPage);
-      if (startPage + 1 <= totalPages) next.add(startPage + 1);
-      return next;
-    });
-    const targetEl = pageRefs.current[idx];
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  const handleTouchStart = (e) => {
+    // Allow native pinch-to-zoom and zoomed pan without triggering slide swipe
+    if (e.touches.length !== 1 || activeZoom > 1) {
+      swipeRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    swipeRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: Date.now(),
+    };
+  };
+
+  const handleTouchEnd = (e) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || e.changedTouches.length !== 1 || activeZoom > 1) return;
+
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const elapsed = Date.now() - start.time;
+
+    if (elapsed < 700 && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (dx < 0) goNext();
+      else goPrev();
     }
   };
 
+  const handleImageError = (pageNumber) => {
+    setFailedPages((prev) => {
+      if (prev.has(pageNumber)) return prev;
+      const next = new Set(prev);
+      next.add(pageNumber);
+      return next;
+    });
+  };
+
+  const renderFallbackCard = (reasonText) => (
+    <div className="flex h-full w-full flex-col items-center justify-center px-6 py-10 text-center">
+      <p className="text-xs uppercase tracking-[0.22em] text-grey-300">
+        {reasonText}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={pdfUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 bg-white/[0.06] px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-grey-100 transition-colors hover:border-white hover:bg-white hover:text-[#0a0a0a]"
+        >
+          <span>Open PDF Directly</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href={pdfUrl}
+          download={pdfFilename}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-[11px] font-light uppercase tracking-[0.2em] text-grey-200 transition-colors hover:border-white/60 hover:text-white"
+        >
+          <span>Download PDF</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  );
+
   if (!profile?.exists || !pages.length) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0A0A0B] px-6 text-center text-grey-100">
-        <p className="font-display text-3xl sm:text-4xl text-grey-50">
-          Company Profile Unavailable
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.06] px-5 py-2.5 text-[11px] font-light uppercase tracking-[0.22em] text-grey-100 transition-colors hover:border-white hover:bg-white/[0.14]"
-        >
-          <span aria-hidden="true">←</span>
-          <span>Back to Site</span>
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-[#0A0A0B] text-grey-50">
-      <header
-        ref={headerRef}
-        className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0B]/92 backdrop-blur-xl"
-      >
-        <div className="mx-auto flex max-w-[1620px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-3.5">
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 min-w-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3 py-1.5 text-[10px] font-light uppercase tracking-[0.2em] text-grey-200 transition-colors hover:border-white/55 hover:text-white"
-            >
-              <span aria-hidden="true">←</span>
-              <span>Back to Site</span>
-            </Link>
-
-            <h1 className="font-display text-lg sm:text-2xl font-normal text-grey-50 truncate">
-              {profile.title}
-            </h1>
-
-            <span
-              aria-live="polite"
-              className="shrink-0 rounded-full border border-white/20 bg-white/[0.05] px-3 py-1 text-[10px] sm:text-xs font-light tracking-[0.18em] text-grey-200 tabular-nums"
-            >
-              {currentPage} / {totalPages}
-            </span>
-          </div>
-
-          {sections.length > 0 && (
-            <nav
-              aria-label="Company Profile sections"
-              className="order-3 xl:order-2 flex w-full xl:w-auto items-center justify-start sm:justify-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {sections.map((sec) => {
-                const isActive = activeSectionId === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => scrollToSectionPage(sec.startPage)}
-                    aria-current={isActive ? "true" : undefined}
-                    className={`shrink-0 rounded-full border px-3 sm:px-3.5 py-1.5 text-[10px] font-light uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? "border-white/75 bg-white/15 text-white shadow-[0_0_16px_rgba(255,255,255,0.14)]"
-                        : "border-white/15 bg-white/[0.03] text-grey-300 hover:border-white/45 hover:text-white"
-                    }`}
-                  >
-                    {sec.label}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
-
-          <div className="order-2 xl:order-3 flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsZoomed100((prev) => !prev)}
-              aria-pressed={isZoomed100}
-              className="hidden sm:inline-flex items-center rounded-full border border-white/20 bg-white/[0.04] px-3.5 py-1.5 text-[10px] font-light uppercase tracking-[0.2em] text-grey-200 transition-colors hover:border-white/55 hover:text-white cursor-pointer"
-            >
-              {isZoomed100 ? "Fit Page" : "Zoom 100%"}
-            </button>
-
+      <div className="flex min-h-screen flex-col justify-between bg-[#0A0A0B] text-grey-50">
+        <header className="border-b border-white/10 bg-[#0A0A0B]/95">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8 lg:px-12">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <Link href="/" aria-label="Ascent Hour Productions home" className="shrink-0">
+                <BrandLogo variant="full" priority className="w-[88px] sm:w-[110px]" />
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3.5 py-2 text-[10px] sm:text-[10.5px] font-light uppercase tracking-[0.18em] text-grey-200 transition-colors hover:border-white/60 hover:text-white"
+              >
+                <span aria-hidden="true">←</span>
+                <span>Back to Website</span>
+              </Link>
+            </div>
             <a
-              href={profile.downloadUrl}
-              download={profile.downloadFilename}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/[0.08] px-3.5 sm:px-4 py-1.5 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-grey-100 transition-colors hover:border-white hover:bg-white/[0.16] hover:text-white"
+              href={pdfUrl}
+              download={pdfFilename}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/30 bg-white/[0.08] px-4 py-2 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-grey-100 transition-colors hover:border-white hover:bg-white hover:text-[#0a0a0a]"
             >
               <span>Download PDF</span>
               <span aria-hidden="true">↓</span>
             </a>
           </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-[960px] flex-1 items-center justify-center px-4 py-12">
+          <div className="aspect-video w-full rounded-lg border border-white/12 bg-[#111113]">
+            {renderFallbackCard("Preview unavailable — access the official PDF directly")}
+          </div>
+        </main>
+
+        <footer className="pb-8 text-center">
+          <a
+            href={startProjectHref}
+            className="group inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white"
+          >
+            <span>Start a Project</span>
+            <span
+              aria-hidden="true"
+              className="inline-block text-xs transition-transform duration-200 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            >
+              ↗
+            </span>
+          </a>
+        </footer>
+      </div>
+    );
+  }
+
+  const aspectW = activePage?.width || 1600;
+  const aspectH = activePage?.height || 900;
+  const fitSlideWidthExpr = `min(100%, calc(max(210px, 100dvh - 265px) * (${aspectW} / ${aspectH})))`;
+  const scaledWidthExpr =
+    activeZoom > 1 ? `calc(${fitSlideWidthExpr} * ${activeZoom})` : fitSlideWidthExpr;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#0A0A0B] text-grey-50">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0A0A0B]/92 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 px-4 py-3 sm:px-8 sm:py-3.5 lg:px-12">
+          <Link
+            href="/"
+            aria-label="Ascent Hour Productions home"
+            className="order-1 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <BrandLogo variant="full" priority className="w-[86px] sm:w-[108px]" />
+          </Link>
+
+          <div className="order-3 flex w-full items-center sm:order-2 sm:w-auto sm:mr-auto sm:pl-4 sm:border-l sm:border-white/15">
+            <Link
+              href="/"
+              className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3.5 sm:px-4 py-2 text-[10px] sm:text-[10.5px] font-light uppercase tracking-[0.18em] text-grey-200 transition-colors duration-200 hover:border-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Back to Website</span>
+            </Link>
+          </div>
+
+          <a
+            href={pdfUrl}
+            download={pdfFilename}
+            className="order-2 sm:order-3 inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 rounded-full border border-white/30 bg-white/[0.08] px-3.5 sm:px-5 py-2 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-grey-100 transition-colors duration-200 hover:border-white hover:bg-white hover:text-[#0a0a0a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <span>Download PDF</span>
+            <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </header>
 
-      <main
-        style={{ "--viewer-header-h": `${headerHeight}px` }}
-        className={`w-full px-3 py-4 sm:px-8 sm:py-6 ${
-          isZoomed100 ? "overflow-x-auto" : "overflow-x-hidden"
-        }`}
+      {/* Main Viewer Region (also target for Fullscreen / Theater Mode) */}
+      <div
+        ref={viewerRegionRef}
+        className={
+          isTheaterMode
+            ? "fixed inset-0 z-50 flex flex-col justify-between bg-[#0A0A0B] p-3 sm:p-6 overflow-y-auto"
+            : isNativeFullscreen
+            ? "flex h-screen w-screen flex-col justify-between bg-[#0A0A0B] p-4 sm:p-8 overflow-y-auto"
+            : "flex flex-1 flex-col justify-center px-3 py-4 sm:px-8 sm:py-5 lg:px-12"
+        }
       >
-        <div
-          className={`mx-auto flex flex-col items-center gap-5 sm:gap-7 ${
-            isZoomed100 ? "w-max min-w-full" : "w-full"
-          }`}
-        >
-          {pages.map((page, idx) => {
-            const shouldRenderImg = loadedPages.has(page.page) || idx < 3;
-            const fitWidthExpr = `min(100%, calc((100dvh - var(--viewer-header-h, 72px) - 24px) * (${page.width} / ${page.height})))`;
-            return (
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center">
+          {/* Landscape Slide Frame (horizontal scroll only when intentionally zoomed > 100%) */}
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className={`w-full ${
+              activeZoom > 1 ? "overflow-x-auto pb-2" : "overflow-x-hidden"
+            }`}
+          >
+            <div
+              role="region"
+              aria-roledescription="carousel"
+              aria-label={`Ascent Hour Productions Company Profile, page ${currentIndex + 1} of ${totalPages}`}
+              style={{
+                width: isFullscreen && activeZoom === 1 ? "min(100%, calc((100dvh - 130px) * 16 / 9))" : scaledWidthExpr,
+                aspectRatio: `${aspectW} / ${aspectH}`,
+              }}
+              className={`relative mx-auto overflow-hidden rounded-lg border border-white/12 bg-[#111113] shadow-[0_24px_70px_rgba(0,0,0,0.8)] ${
+                activeZoom > 1 ? "max-w-none shrink-0" : ""
+              }`}
+            >
+              {pages.map((page, idx) => {
+                const isActive = idx === currentIndex;
+                const hasFailed = failedPages.has(page.page);
+                return (
+                  <div
+                    key={page.src}
+                    data-slide-page={page.page}
+                    aria-hidden={!isActive}
+                    className={`absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+                      isActive
+                        ? "z-10 opacity-100 pointer-events-auto"
+                        : "z-0 opacity-0 pointer-events-none"
+                    }`}
+                  >
+                    {hasFailed ? (
+                      renderFallbackCard(`Unable to display page ${page.page}`)
+                    ) : (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={page.src}
+                          alt={`Ascent Hour Productions Company Profile — Page ${page.page} of ${totalPages}`}
+                          width={page.width}
+                          height={page.height}
+                          loading="eager"
+                          decoding="sync"
+                          fetchPriority={idx === 0 ? "high" : "low"}
+                          onError={() => handleImageError(page.page)}
+                          className="block h-full w-full select-none object-contain"
+                        />
+
+                        {isActive &&
+                          Array.isArray(page.links) &&
+                          page.links.map((link) => {
+                            const resolved = normalizePageLink(link.uri);
+                            return (
+                              <a
+                                key={`${page.page}-${link.uri}-${link.leftPct}-${link.topPct}`}
+                                href={resolved.href}
+                                target={resolved.isExternal ? "_blank" : undefined}
+                                rel={resolved.isExternal ? "noopener noreferrer" : undefined}
+                                aria-label={`Open ${link.uri}`}
+                                title={link.uri}
+                                style={{
+                                  left: `${link.leftPct}%`,
+                                  top: `${link.topPct}%`,
+                                  width: `${link.widthPct}%`,
+                                  height: `${link.heightPct}%`,
+                                }}
+                                className="absolute z-20 rounded-sm transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/85"
+                              />
+                            );
+                          })}
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Minimal Monochrome Controls Bar */}
+          <div
+            style={{
+              width: isFullscreen
+                ? `min(100%, calc((100dvh - 130px) * (${aspectW} / ${aspectH})))`
+                : fitSlideWidthExpr,
+            }}
+            className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center sm:justify-between gap-3"
+          >
+            {/* Page Navigation + Minimal 01 / 06 Counter */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <button
+                type="button"
+                onClick={goPrev}
+                disabled={currentIndex === 0}
+                aria-label="Previous page"
+                className="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full border border-white/20 bg-white/[0.04] px-3.5 text-xs font-light uppercase tracking-[0.16em] text-grey-200 transition-colors duration-200 hover:border-white/60 hover:text-white disabled:pointer-events-none disabled:opacity-35 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span aria-hidden="true">←</span>
+                <span className="ml-1.5 hidden sm:inline">Prev</span>
+              </button>
+
+              <span
+                aria-live="polite"
+                className="min-w-[74px] text-center text-xs font-light tracking-[0.22em] text-grey-200 tabular-nums"
+              >
+                {formatCounter(currentIndex + 1, totalPages)}
+              </span>
+
+              <button
+                type="button"
+                onClick={goNext}
+                disabled={currentIndex >= totalPages - 1}
+                aria-label="Next page"
+                className="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full border border-white/20 bg-white/[0.04] px-3.5 text-xs font-light uppercase tracking-[0.16em] text-grey-200 transition-colors duration-200 hover:border-white/60 hover:text-white disabled:pointer-events-none disabled:opacity-35 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span className="mr-1.5 hidden sm:inline">Next</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            {/* Subtle Page Indicator Dots */}
+            <nav
+              aria-label="Select profile page"
+              className="hidden md:flex items-center gap-1.5"
+            >
+              {pages.map((p, idx) => {
+                const isSelected = idx === currentIndex;
+                return (
+                  <button
+                    key={p.page}
+                    type="button"
+                    aria-current={isSelected ? "page" : undefined}
+                    aria-label={`Go to page ${String(p.page).padStart(2, "0")}`}
+                    onClick={() => goToPage(idx)}
+                    className="group flex h-8 w-5 items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
+                  >
+                    <span
+                      className={`block h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                        isSelected
+                          ? "w-5 bg-white"
+                          : "w-1.5 bg-white/30 group-hover:bg-white/65"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Accessible Zoom & Fullscreen Controls */}
+            <div className="flex items-center gap-2">
               <div
-                key={page.src}
-                data-page={page.page}
-                ref={(el) => {
-                  pageRefs.current[idx] = el;
-                }}
-                style={{
-                  scrollMarginTop: `${headerHeight}px`,
-                  width: isZoomed100 ? `${page.width}px` : fitWidthExpr,
-                  aspectRatio: `${page.width} / ${page.height}`,
-                }}
-                className={`group relative overflow-hidden rounded-lg border border-white/12 bg-[#111113] shadow-[0_24px_70px_rgba(0,0,0,0.82)] ${
-                  isZoomed100 ? "max-w-none shrink-0" : ""
-                }`}
+                role="group"
+                aria-label="Zoom controls"
+                className="inline-flex items-center rounded-full border border-white/20 bg-white/[0.04]"
               >
                 <button
                   type="button"
-                  onClick={() => setIsZoomed100((prev) => !prev)}
-                  aria-label={
-                    isZoomed100
-                      ? `Fit Company Profile page ${page.page} to screen`
-                      : `Zoom in Company Profile page ${page.page} to 100%`
-                  }
-                  className={`block h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
-                    isZoomed100 ? "cursor-zoom-out" : "cursor-zoom-in"
-                  }`}
+                  onClick={zoomOut}
+                  disabled={zoomIndex === 0}
+                  aria-label="Zoom out"
+                  className="inline-flex h-11 w-10 items-center justify-center rounded-l-full text-sm text-grey-200 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-35 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  {shouldRenderImg ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={page.src}
-                      alt={`Ascent Hour Productions Company Profile — Page ${page.page} of ${totalPages}`}
-                      width={page.width}
-                      height={page.height}
-                      loading="eager"
-                      decoding="async"
-                      className="block h-full w-full object-contain select-none"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-[#111113] text-[10px] uppercase tracking-[0.24em] text-grey-500">
-                      Loading page {page.page}…
-                    </div>
-                  )}
-
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/25 bg-black/75 px-2.5 py-1 text-[9.5px] font-light uppercase tracking-[0.18em] text-grey-100 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
-                  >
-                    {isZoomed100 ? "Fit Page" : `Page ${page.page} · 100%`}
-                  </span>
+                  −
                 </button>
-
-                {Array.isArray(page.links) &&
-                  page.links.map((link) => {
-                    const resolved = normalizePageLink(link.uri);
-                    return (
-                      <a
-                        key={`${page.page}-${link.uri}-${link.leftPct}-${link.topPct}`}
-                        href={resolved.href}
-                        target={resolved.isExternal ? "_blank" : undefined}
-                        rel={resolved.isExternal ? "noopener noreferrer" : undefined}
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label={`Open ${link.uri}`}
-                        title={link.uri}
-                        style={{
-                          left: `${link.leftPct}%`,
-                          top: `${link.topPct}%`,
-                          width: `${link.widthPct}%`,
-                          height: `${link.heightPct}%`,
-                        }}
-                        className="absolute z-20 rounded-sm transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                      />
-                    );
-                  })}
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  disabled={zoomIndex === 0}
+                  aria-label={`Current zoom ${Math.round(activeZoom * 100)}%, reset to fit`}
+                  className="inline-flex h-11 min-w-[54px] items-center justify-center px-1.5 text-[10.5px] font-light tracking-[0.14em] text-grey-200 tabular-nums transition-colors hover:text-white disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  {Math.round(activeZoom * 100)}%
+                </button>
+                <button
+                  type="button"
+                  onClick={zoomIn}
+                  disabled={zoomIndex >= ZOOM_STEPS.length - 1}
+                  aria-label="Zoom in"
+                  className="inline-flex h-11 w-10 items-center justify-center rounded-r-full text-sm text-grey-200 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-35 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  +
+                </button>
               </div>
-            );
-          })}
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-pressed={isFullscreen}
+                aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3.5 text-[10px] sm:text-[10.5px] font-light uppercase tracking-[0.18em] text-grey-200 transition-colors duration-200 hover:border-white/60 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <svg
+                  className="h-3.5 w-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {isFullscreen ? (
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                  ) : (
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  )}
+                </svg>
+                <span className="hidden sm:inline">
+                  {isFullscreen ? "Exit" : "Fullscreen"}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {!isFullscreen && (
+            <div className="mt-4 sm:mt-5 flex justify-center text-center">
+              <a
+                href={startProjectHref}
+                className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[13px] sm:text-[13.5px] font-normal text-[#B0B0B0] transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span>Start a Project</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block text-xs text-[#737373] transition-[color,transform] duration-200 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                >
+                  ↗
+                </span>
+              </a>
+            </div>
+          )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
