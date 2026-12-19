@@ -116,6 +116,23 @@ export default function AboutSection() {
                 </p>
               ))}
             </div>
+
+            <div className="about-line-reveal mt-8 sm:mt-9">
+              <a
+                href={SITE.footer.companyProfileHref || "/company-profile/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/30 bg-transparent px-7 py-3 text-[11px] sm:text-xs font-normal uppercase tracking-[0.2em] text-grey-100 transition-[background-color,border-color,color] duration-300 ease-out motion-reduce:transition-none hover:border-white hover:bg-white hover:text-[#0a0a0a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
+              >
+                <span>View Company Profile</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-300 ease-out motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                >
+                  ↗
+                </span>
+              </a>
+            </div>
           </div>
         </div>
 
