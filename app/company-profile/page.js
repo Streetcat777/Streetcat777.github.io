@@ -2,9 +2,9 @@ import { SITE } from "@/data/site";
 import { loadCompanyProfileAssets } from "@/lib/getCompanyProfileAssets";
 import CompanyProfileViewer from "@/components/CompanyProfileViewer";
 
-const PAGE_TITLE = `Company Profile — ${SITE.brand.fullName}`;
+const PAGE_TITLE = `Company Profile | ${SITE.brand.fullName}`;
 const PAGE_DESCRIPTION =
-  "Official Company Profile and studio introduction for Ascent Hour Productions, an independent creative and video production studio in Kochi, Kerala, India.";
+  "Explore Ascent Hour Productions, an independent creative production studio based in Kochi, Kerala, specialising in commercial videography, corporate content, fashion and post-production.";
 
 export const metadata = {
   title: PAGE_TITLE,

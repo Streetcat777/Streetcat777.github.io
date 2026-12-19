@@ -42,6 +42,7 @@ export default function CompanyProfileViewer({ profile }) {
   const swipeRef = useRef(null);
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [loadedIndices, setLoadedIndices] = useState(() => new Set([0, 1]));
   const [zoomIndex, setZoomIndex] = useState(0);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
@@ -62,6 +63,15 @@ export default function CompanyProfileViewer({ profile }) {
       if (!totalPages) return;
       const clamped = Math.max(0, Math.min(totalPages - 1, idx));
       setCurrentIndex(clamped);
+      setLoadedIndices((prev) => {
+        const needed = [clamped];
+        if (clamped > 0) needed.push(clamped - 1);
+        if (clamped + 1 < totalPages) needed.push(clamped + 1);
+        if (needed.every((i) => prev.has(i))) return prev;
+        const next = new Set(prev);
+        needed.forEach((i) => next.add(i));
+        return next;
+      });
     },
     [totalPages]
   );
@@ -351,6 +361,7 @@ export default function CompanyProfileViewer({ profile }) {
               {pages.map((page, idx) => {
                 const isActive = idx === currentIndex;
                 const hasFailed = failedPages.has(page.page);
+                const shouldMount = loadedIndices.has(idx);
                 return (
                   <div
                     key={page.src}
@@ -364,7 +375,7 @@ export default function CompanyProfileViewer({ profile }) {
                   >
                     {hasFailed ? (
                       renderFallbackCard(`Unable to display page ${page.page}`)
-                    ) : (
+                    ) : shouldMount ? (
                       <>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -402,7 +413,7 @@ export default function CompanyProfileViewer({ profile }) {
                             );
                           })}
                       </>
-                    )}
+                    ) : null}
                   </div>
                 );
               })}
