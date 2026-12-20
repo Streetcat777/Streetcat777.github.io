@@ -480,13 +480,13 @@ export default function ContactSection() {
             <div className="relative">
               <div
                 aria-hidden="true"
-                className="enquiry-ambient-aura pointer-events-none absolute -inset-4 sm:-inset-6 rounded-[2.75rem]"
+                className="enquiry-ambient-aura pointer-events-none absolute -inset-6 sm:-inset-8 rounded-[3rem]"
               />
 
               <div
                 ref={cardRef}
                 data-silk-paused={isSilkPaused ? "true" : "false"}
-                className="enquiry-glass-panel backdrop-blur-2xl scroll-mt-[96px] sm:scroll-mt-[106px] relative overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-12 text-grey-50"
+                className="enquiry-glass-panel backdrop-blur-xl scroll-mt-[96px] sm:scroll-mt-[106px] relative overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-12 text-grey-50"
               >
                 {/* Animated Silky Gaussian Blur Layers Beneath Smoked Glass */}
                 <div
@@ -496,8 +496,8 @@ export default function ContactSection() {
                   <div className="enquiry-silk-layer-a absolute -left-[22%] -top-[28%] h-[82%] w-[95%] rounded-full" />
                   <div className="enquiry-silk-layer-b absolute -bottom-[30%] -right-[20%] h-[85%] w-[96%] rounded-full" />
                   <div className="enquiry-silk-layer-c absolute left-[18%] top-[18%] h-[68%] w-[68%] rounded-full" />
-                  <div className="enquiry-smoked-veil backdrop-blur-2xl absolute inset-0" />
-                  <div className="film-grain absolute inset-0 opacity-[0.14]" />
+                  <div className="enquiry-smoked-veil backdrop-blur-md absolute inset-0" />
+                  <div className="film-grain absolute inset-0 opacity-[0.035]" />
                 </div>
 
                 <div className="relative z-10">

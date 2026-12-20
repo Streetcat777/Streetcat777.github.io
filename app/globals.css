@@ -437,15 +437,15 @@ html[data-hero-revealed="1"] .hero-anim-initial {
   0%,
   100% {
     transform: translate3d(-14%, -12%, 0) rotate(-6deg) scale(1);
-    opacity: 0.78;
+    opacity: 0.56;
   }
   33% {
-    transform: translate3d(12%, 6%, 0) rotate(8deg) scale(1.09);
-    opacity: 0.92;
+    transform: translate3d(12%, 6%, 0) rotate(8deg) scale(1.08);
+    opacity: 0.74;
   }
   66% {
     transform: translate3d(-4%, 14%, 0) rotate(-2deg) scale(0.96);
-    opacity: 0.72;
+    opacity: 0.52;
   }
 }
 
@@ -453,15 +453,15 @@ html[data-hero-revealed="1"] .hero-anim-initial {
   0%,
   100% {
     transform: translate3d(14%, 10%, 0) rotate(10deg) scale(1.04);
-    opacity: 0.72;
+    opacity: 0.52;
   }
   40% {
     transform: translate3d(-16%, -6%, 0) rotate(-8deg) scale(0.95);
-    opacity: 0.88;
+    opacity: 0.68;
   }
   75% {
-    transform: translate3d(4%, -14%, 0) rotate(4deg) scale(1.08);
-    opacity: 0.68;
+    transform: translate3d(4%, -14%, 0) rotate(4deg) scale(1.07);
+    opacity: 0.48;
   }
 }
 
@@ -469,52 +469,56 @@ html[data-hero-revealed="1"] .hero-anim-initial {
   0%,
   100% {
     transform: translate3d(0%, -8%, 0) scale(0.98);
-    opacity: 0.56;
+    opacity: 0.42;
   }
   50% {
-    transform: translate3d(-10%, 10%, 0) scale(1.1);
-    opacity: 0.82;
+    transform: translate3d(-10%, 10%, 0) scale(1.08);
+    opacity: 0.62;
   }
 }
 
 .enquiry-ambient-aura {
   background:
     radial-gradient(
-      ellipse 72% 62% at 22% 18%,
-      rgba(212, 216, 226, 0.15) 0%,
+      ellipse 68% 58% at 24% 20%,
+      rgba(196, 200, 210, 0.045) 0%,
+      rgba(140, 144, 154, 0.015) 45%,
       transparent 72%
     ),
     radial-gradient(
-      ellipse 68% 60% at 82% 80%,
-      rgba(162, 166, 176, 0.12) 0%,
+      ellipse 64% 56% at 80% 78%,
+      rgba(156, 160, 170, 0.035) 0%,
+      rgba(110, 114, 124, 0.01) 48%,
       transparent 74%
     );
-  filter: blur(48px);
+  filter: blur(56px);
 }
 
 .enquiry-glass-panel {
   background: linear-gradient(
     158deg,
-    rgba(24, 25, 29, 0.72) 0%,
-    rgba(12, 13, 16, 0.79) 52%,
-    rgba(7, 7, 9, 0.86) 100%
+    rgba(21, 22, 26, 0.8) 0%,
+    rgba(14, 15, 18, 0.85) 36%,
+    rgba(9, 10, 12, 0.9) 70%,
+    rgba(6, 6, 8, 0.95) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.085);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 32px 72px -18px rgba(0, 0, 0, 0.88),
-    0 0 64px -20px rgba(212, 216, 224, 0.13);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.02),
+    0 28px 64px -18px rgba(0, 0, 0, 0.96),
+    0 10px 32px -12px rgba(0, 0, 0, 0.9);
 }
 
 .enquiry-silk-layer-a {
   background: radial-gradient(
     ellipse 64% 46% at 50% 50%,
-    rgba(228, 232, 240, 0.27) 0%,
-    rgba(148, 152, 162, 0.12) 48%,
-    transparent 74%
+    rgba(210, 214, 222, 0.12) 0%,
+    rgba(148, 152, 162, 0.055) 38%,
+    rgba(92, 96, 104, 0.015) 62%,
+    transparent 78%
   );
-  filter: blur(48px);
+  filter: blur(52px);
   animation: enquiry-silk-a 22s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   will-change: transform, opacity;
 }
@@ -522,11 +526,12 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 .enquiry-silk-layer-b {
   background: radial-gradient(
     ellipse 70% 42% at 50% 50%,
-    rgba(200, 205, 215, 0.22) 0%,
-    rgba(116, 120, 130, 0.095) 52%,
-    transparent 76%
+    rgba(186, 190, 200, 0.095) 0%,
+    rgba(118, 122, 130, 0.042) 40%,
+    rgba(74, 78, 86, 0.012) 64%,
+    transparent 78%
   );
-  filter: blur(58px);
+  filter: blur(60px);
   animation: enquiry-silk-b 31s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   will-change: transform, opacity;
 }
@@ -534,11 +539,12 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 .enquiry-silk-layer-c {
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(244, 246, 250, 0.17) 0%,
-    rgba(168, 172, 182, 0.07) 46%,
-    transparent 72%
+    rgba(224, 228, 236, 0.075) 0%,
+    rgba(156, 160, 170, 0.03) 38%,
+    rgba(96, 100, 110, 0.008) 60%,
+    transparent 74%
   );
-  filter: blur(42px);
+  filter: blur(48px);
   animation: enquiry-silk-c 18s ease-in-out infinite;
   will-change: transform, opacity;
 }
@@ -546,9 +552,9 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 .enquiry-smoked-veil {
   background: linear-gradient(
     158deg,
-    rgba(22, 23, 27, 0.28) 0%,
-    rgba(12, 12, 15, 0.42) 55%,
-    rgba(7, 7, 9, 0.52) 100%
+    rgba(16, 17, 20, 0.22) 0%,
+    rgba(10, 11, 14, 0.36) 50%,
+    rgba(6, 6, 8, 0.5) 100%
   );
 }
 
@@ -565,7 +571,7 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 
 .enquiry-control {
   color-scheme: dark;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   transition:
     border-color 0.28s ease,
     background-color 0.28s ease,
@@ -573,18 +579,18 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 }
 
 .enquiry-control:hover:not(:focus):not([aria-invalid="true"]) {
-  border-color: rgba(255, 255, 255, 0.26);
-  background-color: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .enquiry-control:focus {
-  border-color: rgba(226, 230, 238, 0.5);
-  background-color: rgba(255, 255, 255, 0.075);
+  border-color: rgba(220, 224, 232, 0.38);
+  background-color: rgba(255, 255, 255, 0.065);
   outline: none;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(226, 230, 238, 0.22),
-    0 0 24px -5px rgba(212, 217, 226, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(220, 224, 232, 0.14),
+    0 0 18px -6px rgba(206, 210, 220, 0.16);
 }
 
 .enquiry-control:-webkit-autofill,
@@ -599,13 +605,13 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 .enquiry-submit-btn {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(142deg, #2d2e33 0%, #191a1d 52%, #0e0f11 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(142deg, #27282d 0%, #17181b 52%, #0d0d10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.17);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    0 12px 28px -10px rgba(0, 0, 0, 0.8),
-    0 0 24px -6px rgba(215, 220, 230, 0.18);
+    0 12px 24px -10px rgba(0, 0, 0, 0.88),
+    0 0 16px -8px rgba(210, 214, 224, 0.1);
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.3s ease,
@@ -619,7 +625,7 @@ html[data-hero-revealed="1"] .hero-anim-initial {
   inset: 0;
   background: radial-gradient(
     140px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.12),
     transparent 65%
   );
   opacity: 0;
@@ -629,12 +635,12 @@ html[data-hero-revealed="1"] .hero-anim-initial {
 
 .enquiry-submit-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(1.14);
-  border-color: rgba(255, 255, 255, 0.38);
+  filter: brightness(1.1);
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 16px 32px -10px rgba(0, 0, 0, 0.88),
-    0 0 30px -4px rgba(226, 230, 238, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 14px 28px -10px rgba(0, 0, 0, 0.92),
+    0 0 22px -6px rgba(220, 224, 234, 0.18);
 }
 
 .enquiry-submit-btn:hover:not(:disabled)::before {
