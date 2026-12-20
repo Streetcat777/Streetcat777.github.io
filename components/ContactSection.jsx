@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SITE } from "@/data/site";
-import WaveLayers from "@/components/WaveLayers";
 import SectionFooter from "@/components/SectionFooter";
 
 const FIELD_LIMITS = {
@@ -421,13 +420,8 @@ export default function ContactSection() {
     <section
       id="contact"
       aria-label="Contact and project enquiry"
-      className="relative overflow-hidden bg-grey-950 py-28 sm:py-36"
-      style={{
-        background: "linear-gradient(180deg, #141414 0%, #262626 48%, #0E0E0E 100%)",
-      }}
+      className="relative overflow-hidden bg-[#000000] py-28 sm:py-36"
     >
-      <WaveLayers variant="contact" />
-
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 items-center gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Direct Studio Contact Details */}
