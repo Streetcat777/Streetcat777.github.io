@@ -115,7 +115,7 @@ export const SITE = {
   hero: {
     eyebrow: "EVERY BRAND HAS A STORY WORTH BRINGING TO LIFE.",
     titleLines: ["Ascent Hour", "Productions"],
-    subtitle: "Commercial. Corporate. Cinematic.",
+    subtitle: "Brand Films. Commercial Campaigns. Creative Direction.",
     locationLabel: "KOCHI — KERALA — INDIA",
     primaryCta: {
       label: "Explore Our Work",
